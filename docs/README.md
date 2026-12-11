@@ -57,3 +57,7 @@ Phase 1 research for an in-browser release-plan generator for independent electr
 - Claude Code skills: https://code.claude.com/docs/en/skills
 
 Each topic file has the full source list.
+
+## Team design
+
+- [expert-roster.md](expert-roster.md): the AI software team (Phase 2), with roles, one-line jobs and a skill-sharing matrix.
