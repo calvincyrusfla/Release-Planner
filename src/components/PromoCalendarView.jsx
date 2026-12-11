@@ -51,7 +51,7 @@ function Day({ day, today, releaseDate, onCopy }) {
           <span className="phase-chip" data-phase={day.phase}>
             {phaseLabel(day.phase)}
           </span>
-          {day.rest && <span className="calendar-rest"> Rest day, Stories only</span>}
+          {day.rest && <span className="calendar-rest">Rest day</span>}
         </p>
         {!day.rest && <p className="calendar-idea">{day.idea}</p>}
         {day.caption && (

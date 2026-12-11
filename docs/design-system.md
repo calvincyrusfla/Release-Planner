@@ -75,13 +75,17 @@ Promo-calendar phases (`PROMO_PHASES`) reuse this palette: `tease` uses assets, 
 
 | Width | Layout |
 |---|---|
-| < 600px | One column: form panel, then results. The action bar puts its buttons two per row. Tabs share the width and scroll horizontally if they still overflow. Timeline rows stack the date above the body. The calendar is a list grouped by week. |
+| < 600px | One column: form panel, then results. The action bar puts its buttons two per row. Tabs share the width and scroll horizontally if they still overflow. Timeline rows stack the date above the body. The calendar is a list grouped by week (see the calendar rows below). |
 | 600–899px | The form becomes a 2-column grid (`.fieldset`, `.field-full`, `.btn` and `.form-actions` span both columns). The timeline row shows a 9.5rem date column and the body. |
 | ≥ 900px | `.layout` is a grid of `380px` and `1fr`. The form panel (first `.panel`) is sticky and scrolls on its own. |
 | ≥ 1200px | Content is capped at `--content-max` (1200px) and centred. |
-| Calendar container ≥ 640px | `.calendar-week` becomes 7 columns. This uses a container query, so it depends on the space the results panel actually has, not on the viewport. |
+| Calendar container < 480px | Stacked list: each day shows a date line (`Mon 1 Mar · R-4`, plus a Today / Release day flag), then channel tag, format and phase chip, then the idea and the Caption disclosure. Used on phones (container about 324px at 390px). |
+| Calendar container 480–1099px | Row list: an 8.5rem left column with date and R-offset, content on the right. This is what the desktop results panel (about 700px at 1280px) shows. |
+| Calendar container ≥ 1100px | `.calendar-week` becomes a Monday–Sunday 7-column grid, and only here are the `.is-empty` placeholder days shown (dashed, 45% opacity). Below 1100px a day column would be under about 150px and the idea text would wrap into a tall, narrow strip, so the list is used instead. |
 
-- Checked in Chromium at 390×844 and 1280×900: no horizontal scroll (`scrollWidth` equals the viewport).
+The calendar modes use named container queries (`container: calendar / inline-size`), so they follow the space the results panel actually has, not the viewport.
+
+- Checked in Chromium at 390×844 and 1280×900: no horizontal scroll (`scrollWidth` equals the viewport), and no `.is-empty` placeholder is visible in either list mode.
 - `html { scroll-padding-top }` keeps focused elements clear of the header (WCAG 2.4.11).
 
 ---
@@ -105,7 +109,7 @@ Promo-calendar phases (`PROMO_PHASES`) reuse this palette: `tease` uses assets, 
 | Phase chip | `.phase-chip[data-phase=prep\|assets\|distribution\|press\|pitch\|presave\|release\|post\|tease\|announce\|sustain]` | A dot, the text in the phase colour and a tinted fill |
 | Status pill | `.status-pill` + `.status-on-track` (✓) / `.status-asap` (!) / `.status-missed` (✕) | Always holds the text label as well as the glyph |
 | Pitch copy | `.copy-list` > `.copy-card` > `header` (`h3`, `.counter`, `.copy-card-actions`) + `.copy-text` (pre-wrap, max 75ch) | `.counter.over` is danger, bold and has a ⚠. Put the overflow in words in the markup, e.g. "512 / 500 · 12 over". |
-| Calendar | `.calendar` > `.calendar-week` (`h3` or `.calendar-week-label`) > `.calendar-day` (`time` or `.calendar-date`, `ul` of items) | `.today` (teal border plus "Today" text), `.release` (release tint plus "Release day" text), `.is-empty` (dimmed) |
+| Calendar | `.calendar` > `.calendar-week` (`.calendar-week-label` with `h3` and the per-phase Stories hint) > `article.calendar-day` > `.calendar-when` (`time.calendar-date`, `.calendar-offset`, optional `.calendar-flag`) + `.calendar-body` (`.calendar-meta` with `.channel-tag`, `.calendar-format`, `.phase-chip`; `.calendar-idea`; `details.calendar-caption`) | `.today` (teal border plus visible "Today" flag, `aria-current="date"`), `.release` (release tint plus visible "Release day" flag), `.is-rest` (Stories-only day: one compact line, dashed border, transparent fill, "Rest day" text instead of the idea, which is already in the week's Stories hint), `.is-empty` (placeholder: `display: none` in both list modes, dimmed only in the 7-column grid) |
 | Channel tag | `.channel-tag` (e.g. Instagram, TikTok) | Stays on one line and is truncated with an ellipsis |
 | Empty state | `.empty-state` (`h2`/`h3` + `p`) | Shown before the first generate, with a dashed border |
 | Resources | `.resources` > `.resource-group` (`h2`, `.resource-note`, `ul` of links), `.unverified` marker | Links are 44px tall and wrap long URLs |
@@ -119,7 +123,7 @@ Promo-calendar phases (`PROMO_PHASES`) reuse this palette: `tease` uses assets, 
 - Hidden: `.app-header nav`, `.app-footer`, the form panel (`.form-panel` or `.panel:has(.form)`), `.form`, `.tabs`, `.action-bar`, every button, `.skip-link`, `.live-region`, and any `.tabpanel[hidden]`. **Only the active tab panel prints.**
 - Pages stay URL-free: links print as plain black text and no `href` is appended.
 - `break-inside: avoid` applies to `.timeline-item`, `.copy-card`, `.calendar-day`, `.banner` and resource list items. Headings avoid breaking after themselves.
-- The calendar prints as a stacked list (7 columns are too narrow on A4 or Letter), with empty days dropped. Today and Release day keep their text labels.
+- The calendar prints as the stacked list (`.calendar` drops its container type, so no container query matches; 7 columns are too narrow on A4 or Letter), with empty days dropped. Today and Release day keep their visible text flags.
 - `.print-only` is shown only in print. The developer can use it for a header such as "Artist – Title · Release 2027-03-05 · Generated 2026-12-11".
 - Checked with Chromium `emulateMedia({media:'print'})`: the form and tabs compute to `display: none`.
 
