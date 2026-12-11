@@ -90,7 +90,7 @@ treat facts from it as unverified unless corroborated.
 | CD Baby press coverage | https://diymusician.cdbaby.com/music-marketing/guide-to-press-coverage/ | PB | S | D |
 | Ditto blog premieres | https://dittomusic.com/en/blog/how-to-get-a-blog-premiere-for-a-song | PB | S | D |
 | Sonicbids blog premiere | https://blog.sonicbids.com/how-to-set-up-a-blog-premiere-for-your-song | PB | S | D |
-| Hypebot press coverage | https://www.hypebot.com/how-to-get-music-press-coverage-for-your-next-release-or-live-show.md | PB | S | D |
+| Hypebot press coverage | https://www.hypebot.com/how-to-get-music-press-coverage-for-your-next-release-or-live-show | PB | S | D |
 | Dusty Organ blog pitching | https://dustyorgan.com/2022/07/07/how-to-pitch-your-music-to-blogs-from-a-music-blogger/ | PB | S | D |
 | EDM Identity pitch tips | https://edmidentity.com/2019/08/10/tips-artist-pitches-music-blogs/ | PB | S | D |
 | Orphiq blog outreach | https://orphiq.com/resources/music-blog-outreach-guide | PB | S | D |

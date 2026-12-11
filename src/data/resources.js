@@ -104,7 +104,7 @@ export const RESOURCE_GROUPS = [
       { label: 'CD Baby DIY Musician: Guide to press coverage', url: 'https://diymusician.cdbaby.com/music-marketing/guide-to-press-coverage/' },
       { label: 'Ditto blog: How to get a blog premiere for a song', url: 'https://dittomusic.com/en/blog/how-to-get-a-blog-premiere-for-a-song' },
       { label: 'Sonicbids blog: How to set up a blog premiere', url: 'https://blog.sonicbids.com/how-to-set-up-a-blog-premiere-for-your-song' },
-      { label: 'Hypebot: How to get music press coverage', url: 'https://www.hypebot.com/how-to-get-music-press-coverage-for-your-next-release-or-live-show.md' },
+      { label: 'Hypebot: How to get music press coverage', url: 'https://www.hypebot.com/how-to-get-music-press-coverage-for-your-next-release-or-live-show' },
       { label: 'Dusty Organ: How to pitch your music to blogs', url: 'https://dustyorgan.com/2022/07/07/how-to-pitch-your-music-to-blogs-from-a-music-blogger/' },
       { label: 'EDM Identity: Tips for artist pitches to music blogs', url: 'https://edmidentity.com/2019/08/10/tips-artist-pitches-music-blogs/' },
       { label: 'Orphiq: Music blog outreach guide', url: 'https://orphiq.com/resources/music-blog-outreach-guide' },

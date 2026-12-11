@@ -217,7 +217,7 @@ Secondary sources:
 - CD Baby DIY Musician: How to pitch the press: https://diymusician.cdbaby.com/music-marketing/guide-to-press-coverage/
 - Ditto: How to get a blog premiere: https://dittomusic.com/en/blog/how-to-get-a-blog-premiere-for-a-song
 - Sonicbids: How to set up a blog premiere: https://blog.sonicbids.com/how-to-set-up-a-blog-premiere-for-your-song
-- Hypebot: How to get music press coverage: https://www.hypebot.com/how-to-get-music-press-coverage-for-your-next-release-or-live-show.md
+- Hypebot: How to get music press coverage: https://www.hypebot.com/how-to-get-music-press-coverage-for-your-next-release-or-live-show
 - Dusty Organ: How to pitch your music to blogs: https://dustyorgan.com/2022/07/07/how-to-pitch-your-music-to-blogs-from-a-music-blogger/
 - EDM Identity: tips for artist pitches: https://edmidentity.com/2019/08/10/tips-artist-pitches-music-blogs/
 - Orphiq: Music blog outreach guide: https://orphiq.com/resources/music-blog-outreach-guide
