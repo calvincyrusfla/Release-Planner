@@ -1,0 +1,149 @@
+/*
+ * Release-Plan Generator — print stylesheet.
+ * Strategy: re-map the tokens to a light, ink-friendly palette, then hide
+ * everything that is not the active output. Prints only the active .tabpanel.
+ */
+@media print {
+  @page { margin: 15mm; }
+
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --border: #999999;
+    --border-strong: #666666;
+    --text: #000000;
+    --text-muted: #444444;
+    --accent: #000000;
+    --accent-2: #000000;
+    --on-accent: #ffffff;
+    --warn: #000000;
+    --danger: #000000;
+    --ok: #000000;
+    --phase-prep: #333333;
+    --phase-assets: #333333;
+    --phase-distribution: #333333;
+    --phase-press: #333333;
+    --phase-pitch: #333333;
+    --phase-presave: #333333;
+    --phase-release: #000000;
+    --phase-post: #333333;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  /* Hide chrome and controls */
+  .app-header nav,
+  .app-footer,
+  .layout > .panel:has(.form),
+  .form-panel,
+  .form,
+  .tabs,
+  .action-bar,
+  .btn,
+  button,
+  .skip-link,
+  .live-region,
+  .tabpanel[hidden],
+  [role="tabpanel"][hidden] {
+    display: none !important;
+  }
+
+  /* Keep the brand line as a simple title; drop decoration */
+  .app-header {
+    min-height: 0;
+    padding: 0 0 6pt;
+    margin: 0 0 10pt;
+    background: none;
+    border: 0;
+    border-bottom: 1pt solid #000;
+  }
+  .brand { font-size: 14pt; color: #000; }
+  .brand svg,
+  .brand img { display: none; }
+  .tagline { color: #444; font-size: 9pt; }
+
+  /* Single column, full width */
+  .app { min-height: 0; display: block; }
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+  .panel {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  /* Clean, URL-free output: no link decoration, no printed hrefs */
+  a { color: #000; text-decoration: none; }
+  a[href]::after { content: none !important; }
+
+  /* Cards: outline only, no fills, no shadows */
+  .timeline-item,
+  .copy-card,
+  .calendar-day,
+  .banner,
+  .resource-group {
+    background: none !important;
+    box-shadow: none !important;
+    border: 1pt solid #999;
+  }
+  .timeline-item { border-left: 3pt solid #000; padding: 6pt 8pt; }
+  .timeline { gap: 6pt; }
+  .banner { border-left: 3pt solid #000; padding: 6pt 8pt; }
+  .copy-card header { border-bottom: 1pt solid #999; padding: 4pt 8pt; }
+  .copy-text { padding: 6pt 8pt; max-width: none; font-size: 10pt; }
+
+  .phase-chip,
+  .status-pill,
+  .channel-tag {
+    background: none !important;
+    border: 1pt solid #666;
+    color: #000;
+  }
+
+  /* Calendar prints as a stacked list (7 columns are too narrow on A4) */
+  .calendar { container-type: normal; }
+  .calendar-week { display: block; }
+  .calendar-week > h3,
+  .calendar-week .calendar-week-label { margin: 8pt 0 4pt; color: #000; }
+  .calendar-day { min-height: 0; margin: 0 0 4pt; padding: 4pt 8pt; opacity: 1 !important; }
+  .calendar-day.is-empty { display: none; }
+  .calendar-day.today { box-shadow: none !important; }
+  .calendar-day.release { border: 2pt solid #000; }
+
+  /* Pagination */
+  .timeline-item,
+  .copy-card,
+  .calendar-day,
+  .banner,
+  .resource-group li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .calendar-week > h3,
+  h1, h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p { orphans: 3; widows: 3; }
+
+  /* Optional print-only header the developer may render */
+  .print-only { display: block !important; }
+}
+
+/* Hidden on screen */
+.print-only { display: none; }

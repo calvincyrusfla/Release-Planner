@@ -36,13 +36,13 @@ All dates are **calendar days relative to release day R** (R = 0). Dates are loc
 
 ## Upload lead time by distributor (ideal / minimum, in days)
 DistroKid 28/14 · TuneCore 28/14 · CD Baby 28/21 · Amuse 28/14 · Ditto 28/21 · LANDR 21/14 · UnitedMasters 28/21 · Symphonic 42/35 · Label Worx 42/14 · LabelGrid 35/21 · Believe 35/21 (unverified) · Other 28/14.
-The `upload` milestone uses the ideal offset as R-ideal and the hard deadline as R-minimum. If the ideal upload date falls later than the `master` or `artwork` date, move `master` and `artwork` back to the upload date minus 7 days.
+The `upload` milestone uses the ideal offset as R-ideal and the hard deadline as R-minimum. If `master` or `artwork` is not at least 7 days before the ideal upload date (for example, Symphonic uploads at R-42), move both to the upload date minus 7 days (R-49). Their hard deadline becomes the earlier of R-21 and the upload hard deadline.
 
 ## Short runway (today > ideal date)
 Compute `ideal = R + offset` for each milestone:
 1. `ideal >= today` → **on track**, keep the ideal date.
 2. `ideal < today <= hardDeadline` → **compressed**: schedule for today and flag "do ASAP".
-3. `today > hardDeadline` → **missed**: keep the ideal date for the record, flag it, and show the fallback advice. For example, a missed Spotify pitch still leaves the release eligible for algorithmic playlists, and you can pitch the next single.
+3. `today > hardDeadline` → **missed**: keep the ideal date for the record, flag it, and show the fallback advice. For example, a missed Spotify pitch still leaves the release eligible for algorithmic playlists, and you can pitch the next single. An item with no hard deadline is never missed before release day (it becomes **asap**). Once the release date has passed, every pre-release item is **missed**.
 4. If the release date is in the past, mark the whole plan as "post-release" and treat only R+ items as actionable.
 5. If R is under 42 days away, show a runway warning banner. Under 28 days, also warn that some distributors may not deliver in time (see the minimums above).
 
