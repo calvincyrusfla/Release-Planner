@@ -425,8 +425,8 @@ export const RUNWAY_MESSAGES = {
     'Your release is less than 4 weeks away. Some distributors may not deliver in time (check the minimum lead time for {distributor}), and the Spotify pitch window is at risk. Consider moving the release to a later Friday.',
   past:
     'This release date is in the past. The plan is in post-release mode: only release-week and post-release tasks are actionable.',
-  source: 'docs/distributor-lead-times.md',
 };
+export const RUNWAY_MESSAGES_SOURCE = 'docs/distributor-lead-times.md';
 
 // Fallback advice when a milestone's hard deadline has passed.
 export const MISSED_ADVICE = {
@@ -469,8 +469,10 @@ export const MISSED_ADVICE = {
   'release-week': 'Keep posting daily for the rest of the week and reshare every fan video and playlist add.',
   'curator-followup': 'Skip the follow-up; move on to new curators with fresh proof (DJ support, playlist adds).',
   'remix-content': 'Post the DJ-support or remix content now; the long tail runs to R+42.',
-  source: 'docs/distributor-lead-times.md',
 };
+// Sources: docs/distributor-lead-times.md (runway, upload), docs/spotify-editorial-pitching.md
+// (Spotify/Apple/Amazon fallbacks), docs/playlist-and-blog-pitching.md (press, premiere, curators).
+export const MISSED_ADVICE_SOURCE = 'docs/distributor-lead-times.md';
 
 // Tiny pure helper: lead time for a distributor name, falling back to 'Other'.
 export function getDistributorLeadTime(distributor) {
