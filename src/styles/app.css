@@ -367,9 +367,9 @@ main { flex: 1; }
 }
 
 .tab {
-  flex: none;
+  flex: 1 0 auto;
   min-height: var(--target-min);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -381,6 +381,9 @@ main { flex: 1; }
   cursor: pointer;
   white-space: nowrap;
   transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+}
+@media (min-width: 600px) {
+  .tab { flex: none; padding: var(--space-2) var(--space-4); }
 }
 .tab:hover { color: var(--text); background: var(--surface-2); }
 .tab:focus-visible { outline-offset: -2px; }
@@ -424,7 +427,8 @@ main { flex: 1; }
   border-left: 4px solid var(--text-muted);
   border-radius: var(--radius-sm);
 }
-.banner > :last-child { margin-bottom: 0; }
+.banner > :last-child,
+.banner p:last-child { margin-bottom: 0; }
 .banner strong:first-child,
 .banner .banner-title { display: block; font-weight: 700; }
 
@@ -536,6 +540,10 @@ main { flex: 1; }
 [data-phase="presave"]      { --phase-color: var(--phase-presave); }
 [data-phase="release"]      { --phase-color: var(--phase-release); }
 [data-phase="post"]         { --phase-color: var(--phase-post); }
+/* Promo-calendar phases (PROMO_PHASES) reuse the timeline palette */
+[data-phase="tease"]        { --phase-color: var(--phase-assets); }
+[data-phase="announce"]     { --phase-color: var(--phase-press); }
+[data-phase="sustain"]      { --phase-color: var(--phase-post); }
 
 /* ---------- Status pills (always carry text) ---------- */
 .status-pill {
@@ -691,7 +699,17 @@ main { flex: 1; }
 
 @container (min-width: 640px) {
   .calendar-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .calendar-day { min-height: 96px; }
+  .calendar-day { min-height: 96px; padding: var(--space-2); }
+  .calendar-day time,
+  .calendar-day .calendar-date { display: block; }
+  .calendar-day.today time::after,
+  .calendar-day.today .calendar-date::after,
+  .calendar-day.release time::after,
+  .calendar-day.release .calendar-date::after { display: block; }
+  .calendar-day.today time::after,
+  .calendar-day.today .calendar-date::after { content: "Today"; }
+  .calendar-day.release time::after,
+  .calendar-day.release .calendar-date::after { content: "Release day"; }
   .calendar-day.is-empty { opacity: 0.45; }
 }
 
@@ -705,7 +723,10 @@ main { flex: 1; }
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 
 /* ---------- Empty state ---------- */
@@ -780,6 +801,14 @@ main { flex: 1; }
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+
+/* "(unverified)" marker for figures without a confirmed source */
+.unverified {
+  margin-left: var(--space-1);
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--warn);
 }
 
 /* ---------- Motion ---------- */
