@@ -280,7 +280,7 @@ const opt = (cond, text, drop) => (cond ? { text, drop } : '');
 export const COPY_TEMPLATES = [
   makeTemplate({
     key: 'spotify-pitch',
-    label: 'Spotify editorial pitch',
+    label: 'Spotify for Artists pitch',
     limitKey: 'spotifyPitch',
     description:
       'Paste into the description field of the Spotify for Artists pitch form at least 7 days before release (aim for 21+). Add one concrete line on the story or DJ support if you have it. No links: they are not clickable.',

@@ -9,7 +9,7 @@ Sample output of `src/data/templates.js` for the full test track, so the team ca
 
 ## Pitch and copy templates
 
-### Spotify editorial pitch (`spotify-pitch`)
+### Spotify for Artists pitch (`spotify-pitch`)
 
 375 / 500 chars · unverified: every third-party guide agrees on 500 characters, but no official Spotify page confirms it
 

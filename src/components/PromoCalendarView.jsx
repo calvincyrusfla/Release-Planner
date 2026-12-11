@@ -32,43 +32,43 @@ function storiesFor(week) {
 function Day({ day, today, releaseDate, onCopy }) {
   const isToday = day.date === today;
   const isRelease = day.date === releaseDate;
-  const cls = ['calendar-day', isToday && 'today', isRelease && 'release'].filter(Boolean).join(' ');
+  const cls = ['calendar-day', isToday && 'today', isRelease && 'release', day.rest && 'is-rest']
+    .filter(Boolean)
+    .join(' ');
+  const flags = [isToday && 'Today', isRelease && 'Release day'].filter(Boolean);
   return (
     <article className={cls} data-phase={day.phase} aria-current={isToday ? 'date' : undefined}>
-      <time className="calendar-date" dateTime={day.date}>
-        {weekdayShort(day.date)} {formatShort(day.date)} · {offsetLabel(day.offset)}
-      </time>
-      {(isToday || isRelease) && (
-        <span className="visually-hidden">{[isToday && 'Today', isRelease && 'Release day'].filter(Boolean).join(', ')}</span>
-      )}
-      <ul>
-        <li>
-          <span className="channel-tag">{day.channelLabel}</span> {day.format}
-          {day.rest ? ' · rest day' : ''}
-        </li>
-        <li>
+      <div className="calendar-when">
+        <time className="calendar-date" dateTime={day.date}>
+          {weekdayShort(day.date)} {formatShort(day.date)}
+        </time>{' '}
+        <span className="calendar-offset">{offsetLabel(day.offset)}</span>
+        {flags.length > 0 && <span className="calendar-flag">{flags.join(' · ')}</span>}
+      </div>
+      <div className="calendar-body">
+        <p className="calendar-meta">
+          <span className="channel-tag">{day.channelLabel}</span> <span className="calendar-format">{day.format}</span>{' '}
           <span className="phase-chip" data-phase={day.phase}>
             {phaseLabel(day.phase)}
           </span>
-        </li>
-        <li>{day.idea}</li>
+          {day.rest && <span className="calendar-rest"> Rest day, Stories only</span>}
+        </p>
+        {!day.rest && <p className="calendar-idea">{day.idea}</p>}
         {day.caption && (
-          <li>
-            <details>
-              <summary>Caption</summary>
-              <p className="copy-text">{day.caption}</p>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => onCopy(day.caption, `caption for ${formatShort(day.date)}`)}
-                aria-label={`Copy caption for ${formatLong(day.date)}`}
-              >
-                Copy caption
-              </button>
-            </details>
-          </li>
+          <details className="calendar-caption">
+            <summary>Caption</summary>
+            <p className="copy-text">{day.caption}</p>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => onCopy(day.caption, `caption for ${formatShort(day.date)}`)}
+              aria-label={`Copy caption for ${formatLong(day.date)}`}
+            >
+              Copy caption
+            </button>
+          </details>
         )}
-      </ul>
+      </div>
     </article>
   );
 }
