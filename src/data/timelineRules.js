@@ -448,7 +448,7 @@ export const MISSED_ADVICE = {
   press:
     'Pitch niche blogs and DJ/mix shows with the release link after it\'s out. Smaller outlets cover recent releases, and DJ support gives you a new angle.',
   'spotify-pitch':
-    'The editorial pitch window has closed. The release is still eligible for algorithmic playlists, so drive saves and follows in week one, and pitch your next single at least 3 weeks ahead.',
+    'The editorial pitch window has closed, so followers\' Release Radar is no longer guaranteed. The release can still reach algorithmic playlists, so drive saves and follows in week one, and pitch your next single at least 3 weeks ahead.',
   'dj-promo':
     'Send DJ promos now anyway. Support after release still produces clips for sustain content and radio plays.',
   'apple-pitch':

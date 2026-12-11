@@ -1,6 +1,8 @@
-// Placeholder entry point (scaffold). The front-end developer will replace this.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './styles/tokens.css';
+import './styles/app.css';
+import './styles/print.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(

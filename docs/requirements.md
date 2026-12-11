@@ -98,7 +98,7 @@ Phase captions for the promo calendar come from `CAPTIONS[captionKey][channel]`:
 - Given today = 2027-02-20 (R-13), DistroKid, When I generate, Then `spotify-pitch` (ideal 02-12, hard 02-26) is `asap` with date 2027-02-20; `upload` (hard 02-19) is `missed` and keeps date 2027-02-05; `presave-reminder-2` (ideal 02-26) is `on-track`.
 - Given an item with `hardDeadline` `null` and idealDate < today (e.g. `plan`), Then its status is `asap`.
 - Given R is fewer than 42 days after today, Then a runway banner shows. Given fewer than 28 days, Then it also says some distributors may not deliver in time and names the selected distributor's minimum.
-- Given a missed `spotify-pitch`, Then `howTo` says the release can still reach algorithmic playlists (Release Radar) and to pitch the next single.
+- Given a missed `spotify-pitch`, Then `howTo` says Release Radar placement is no longer guaranteed, that the release can still reach algorithmic playlists, and to pitch the next single.
 
 **FR-06 Release under 7 days away.** As an artist releasing this week, I want only the steps I can still do highlighted.
 - Given today = 2027-03-01 (R-4), Then `spotify-pitch` (hard 02-26) and `apple-pitch` (hard 02-23) are `missed`, `presave` (hard 03-02) is `asap`, `release` is `on-track`, and the < 28-day banner shows.
