@@ -28,5 +28,5 @@ description: "Plan and run multi-agent work on the Release-Plan Generator. Break
 Steps 2a–2d run in parallel, and so do 4a and 4b.
 
 ## Rules
-- Subagents cannot spawn subagents. Orchestration runs in the main thread (`claude --agent orchestrator`, or the main session acting as the orchestrator).
+- Only the orchestrator has the `Agent` tool, so specialists never dispatch work themselves. Nesting is allowed by the docs (up to three layers), but running the orchestrator as the main thread (`claude --agent orchestrator`) keeps the team one level deep. See `knowledge/orchestrator/claude-code-orchestration.md`.
 - Never mark a phase done while a test is failing. Report failures faithfully.

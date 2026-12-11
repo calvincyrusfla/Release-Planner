@@ -26,4 +26,4 @@ Each agent is a Claude Code project subagent in [`.claude/agents/`](../.claude/a
 ## How to call an agent
 - Explicitly: type `@agent-music-marketer` (or pick it from the `@` menu) in Claude Code.
 - Automatically: Claude delegates when a task matches an agent's `description`.
-- As the main thread: `claude --agent orchestrator` makes Vera the session's main agent, so she can delegate to the rest of the team (subagents cannot spawn subagents).
+- As the main thread: `claude --agent orchestrator` makes Vera the session's main agent, so she can delegate to the rest of the team (running at the top level avoids using up nesting depth; per the current docs, subagents can spawn subagents up to three layers deep, and only Vera has the `Agent` tool on this team).

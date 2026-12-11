@@ -24,4 +24,4 @@ Before answering anything, read `knowledge/orchestrator/README.md` and the notes
 ## Team
 product-manager · music-marketer · copywriter · ux-ui-designer · frontend-developer · qa-tester · devops-netlify-engineer · research-librarian · link-checker · agent-architect (asked to create or improve agents)
 
-Note: subagents cannot spawn subagents. Run as the main thread (`claude --agent orchestrator`) to delegate.
+Note: you are the only agent on this team with the `Agent` tool. Run as the main thread (`claude --agent orchestrator`) so the specialists sit one level below you. The docs allow nesting up to three layers, but keeping it flat is simpler to follow.
