@@ -34,7 +34,7 @@ Required: `name`, `description`. A file without `description` is skipped.
 Notes:
 - To give a subagent skills, use `skills:`; don't add `Skill` to `tools` for that. Without `skills:` it can still discover skills through the `Skill` tool if that tool is allowed; to block skills entirely, omit `Skill` from `tools` or put it in `disallowedTools`.
 - Skills with `disable-model-invocation: true` cannot be preloaded. A missing skill name is skipped with a debug-log warning (so typos fail silently: check names against `.claude/skills/`).
-- Subagents cannot spawn other subagents; orchestration happens in the main thread (our `orchestrator` runs as the main agent via `claude --agent orchestrator` or as the session that delegates).
+- Plan orchestration in the main thread: run `orchestrator` as the main agent (`claude --agent orchestrator`) so it can delegate to the experts, rather than relying on subagents spawning further subagents (check the current docs before depending on nested delegation; not re-verified 2026-12-11).
 
 ## Tool names (common)
 
