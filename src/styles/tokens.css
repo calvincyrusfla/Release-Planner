@@ -1,0 +1,83 @@
+/*
+ * Release-Plan Generator — design tokens (dark, music-industry theme)
+ * Owner: ux-ui-designer (Nova). Docs: docs/design-system.md
+ *
+ * Contrast (WCAG 2.x relative-luminance formula, verified with a node script):
+ *   token          on --bg   on --surface   on --surface-2
+ *   --text         16.37     15.00          13.58
+ *   --text-muted    8.07      7.40           6.70
+ *   --accent        5.81      5.33           4.82
+ *   --accent-2     11.47     10.52           9.52
+ *   --warn         10.57      9.69           8.77
+ *   --danger        6.96      6.38           5.78
+ *   --ok           10.99     10.07           9.12
+ *   --border-strong 4.00      3.66           3.31   (input outlines, >= 3:1 non-text)
+ *   --border        1.45      1.33           1.21   (decorative dividers only)
+ *   --on-accent on --accent: 5.81
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: never pure black; elevation = lighter surface */
+  --bg: #0e0f13;
+  --surface: #171920;
+  --surface-2: #1f222b;
+  --border: #2c303b;          /* decorative dividers only */
+  --border-strong: #6b7287;   /* input / control outlines (>= 3:1) */
+
+  /* Text */
+  --text: #ecedf1;
+  --text-muted: #a3a8b8;
+
+  /* Accents and status */
+  --accent: #8b7bff;          /* violet: primary actions, active tab, links */
+  --accent-2: #2fe0c4;        /* teal: focus ring, highlights */
+  --on-accent: #0e0f13;       /* text on --accent fills */
+  --warn: #f5b54a;
+  --danger: #ff6b7a;
+  --ok: #4ade80;
+
+  /* Phase colours (all >= 4.8:1 on every surface, usable as text) */
+  --phase-prep: #94a3b8;
+  --phase-assets: #c084fc;
+  --phase-distribution: #60a5fa;
+  --phase-press: #f472b6;
+  --phase-pitch: #8b7bff;
+  --phase-presave: #2fe0c4;
+  --phase-release: #f5b54a;
+  --phase-post: #4ade80;
+
+  /* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shape */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --leading: 1.5;
+  --tracking-tight: -0.015em;
+
+  /* Focus, targets, layout */
+  --focus-ring-width: 2px;
+  --focus-ring-color: var(--accent-2);
+  --target-min: 44px;
+  --form-col: 380px;
+  --content-max: 1200px;
+  --header-h: 64px;
+  --transition: 150ms ease;
+}

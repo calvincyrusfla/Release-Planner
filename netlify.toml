@@ -1,0 +1,29 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Build: Netlify installs deps from package-lock.json, then runs Vite's production build.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Node major for the build image (Vite 8 / Vitest 5 need >= 22.12). Keep in sync with .nvmrc and package.json engines.
+[build.environment]
+  NODE_VERSION = "22"
+
+# SPA fallback: rewrite (200, not redirect) unknown paths to index.html. Real files are served first (force = false).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Vite fingerprints files in /assets, so they can be cached for a year. index.html keeps Netlify's max-age=0 default.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Baseline security headers for every response.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
