@@ -1,0 +1,61 @@
+import { useRoute } from './lib/hooks.js';
+import Dashboard from './components/Dashboard.jsx';
+import ContactList from './components/ContactList.jsx';
+import ContactView from './components/ContactView.jsx';
+import ContactForm from './components/ContactForm.jsx';
+import TourList from './components/TourList.jsx';
+import TourDetail from './components/TourDetail.jsx';
+import DataPage from './components/DataPage.jsx';
+
+const NAV = [
+  { href: '#/', label: 'Dashboard', match: (p) => p.length === 0 },
+  { href: '#/contacts', label: 'Contacts', match: (p) => p[0] === 'contacts' },
+  { href: '#/tours', label: 'Tour Builder', match: (p) => p[0] === 'tours' },
+  { href: '#/data', label: 'Backup', match: (p) => p[0] === 'data' },
+];
+
+function Page({ parts, query }) {
+  const [a, b, c] = parts;
+  if (!a) return <Dashboard />;
+  if (a === 'contacts') {
+    if (!b) return <ContactList />;
+    if (b === 'new') return <ContactForm scan={query.get('scan') === '1'} key={`new-${query.get('scan')}`} />;
+    if (c === 'edit') return <ContactForm id={b} key={`edit-${b}`} />;
+    return <ContactView id={b} key={b} />;
+  }
+  if (a === 'tours') return b ? <TourDetail id={b} key={b} /> : <TourList />;
+  if (a === 'data') return <DataPage />;
+  return (
+    <div className="empty">
+      <h1>Page not found</h1>
+      <a href="#/">Back to the dashboard</a>
+    </div>
+  );
+}
+
+export default function App() {
+  const { parts, query } = useRoute();
+  return (
+    <>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
+        Skip to content
+      </a>
+      <header className="topbar">
+        <a className="brand" href="#/">
+          <span className="brand-mark" aria-hidden="true">AG</span>
+          <span className="brand-name">American Grime <span className="brand-sub">CRM</span></span>
+        </a>
+        <nav aria-label="Main">
+          {NAV.map((n) => (
+            <a key={n.href} href={n.href} aria-current={n.match(parts) ? 'page' : undefined}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main id="main" tabIndex={-1}>
+        <Page parts={parts} query={query} />
+      </main>
+    </>
+  );
+}
