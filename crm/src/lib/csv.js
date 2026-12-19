@@ -6,12 +6,13 @@ function cell(v) {
 }
 
 export function contactsToCsv(contacts) {
-  const header = ['Name', 'Company', 'Title', 'Types', 'Phones', 'Emails', 'Socials', 'Links', 'Addresses', 'Open deadlines'];
+  const header = ['Name', 'Company', 'Title', 'Types', 'Tags', 'Phones', 'Emails', 'Socials', 'Links', 'Addresses', 'Open deadlines'];
   const rows = contacts.map((c) => [
     displayName(c),
     c.company,
     c.title,
     (c.types || []).map((t) => TYPE_LABEL[t] || t).join('; '),
+    (c.tags || []).join('; '),
     (c.phones || []).map((p) => `${p.label}: ${p.value}`).join('; '),
     (c.emails || []).map((e) => e.value).join('; '),
     (c.socials || []).map((s) => `${s.platform}: ${s.value}`).join('; '),

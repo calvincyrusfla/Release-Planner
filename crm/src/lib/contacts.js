@@ -62,6 +62,7 @@ export function emptyContact() {
     company: '',
     title: '',
     types: [],
+    tags: [],
     phones: [],
     emails: [],
     socials: [],
@@ -84,23 +85,14 @@ export function primaryCity(c) {
   return a ? a.placeLabel || [a.city, a.region].filter(Boolean).join(', ') : '';
 }
 
-export function matchesSearch(c, q) {
-  if (!q) return true;
-  const hay = [
-    c.name, c.company, c.title,
-    ...(c.types || []),
-    ...(c.emails || []).map((e) => e.value),
-    ...(c.phones || []).map((p) => p.value),
-    ...(c.socials || []).map((s) => s.value),
-    ...(c.addresses || []).flatMap((a) => [a.street, a.city, a.region, a.country, a.placeLabel]),
-    ...(c.notes || []).map((n) => n.text),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => hay.includes(w));
+export { matchesQuery as matchesSearch } from './search.js';
+
+/**
+ * Three-way merge of an id'd list (notes, media) when saving an edit form:
+ * keep my version, plus anything a teammate added meanwhile (in theirs, not in
+ * the list I started from). Items I deleted stay deleted.
+ */
+export function mergeById(base = [], mine = [], theirs = []) {
+  const known = new Set([...base, ...mine].map((x) => x.id));
+  return [...mine, ...theirs.filter((x) => !known.has(x.id))];
 }

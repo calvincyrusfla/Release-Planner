@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useRoute } from './lib/hooks.js';
+import { useTeam } from './lib/team.js';
 import Dashboard from './components/Dashboard.jsx';
 import ContactList from './components/ContactList.jsx';
 import ContactView from './components/ContactView.jsx';
@@ -11,7 +13,7 @@ const NAV = [
   { href: '#/', label: 'Dashboard', match: (p) => p.length === 0 },
   { href: '#/contacts', label: 'Contacts', match: (p) => p[0] === 'contacts' },
   { href: '#/tours', label: 'Tour Builder', match: (p) => p[0] === 'tours' },
-  { href: '#/data', label: 'Backup', match: (p) => p[0] === 'data' },
+  { href: '#/data', label: 'Team & backup', match: (p) => p[0] === 'data' },
 ];
 
 function Page({ parts, query }) {
@@ -35,6 +37,16 @@ function Page({ parts, query }) {
 
 export default function App() {
   const { parts, query } = useRoute();
+  const team = useTeam();
+  const [error, setError] = useState(null);
+
+  // Any failed save (offline, upload too big, permissions) shows up here instead of failing silently.
+  useEffect(() => {
+    const onError = (e) => setError(String(e.reason?.message || e.reason || 'Something went wrong'));
+    window.addEventListener('unhandledrejection', onError);
+    return () => window.removeEventListener('unhandledrejection', onError);
+  }, []);
+
   return (
     <>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
@@ -52,7 +64,19 @@ export default function App() {
             </a>
           ))}
         </nav>
+        {team && (
+          <div className="whoami small">
+            <span className="muted" title="Signed in to the team database">{team.email}</span>
+            <button type="button" className="link-btn" onClick={team.signOut}>Sign out</button>
+          </div>
+        )}
       </header>
+      {error && (
+        <div className="error-bar" role="alert">
+          <span>Couldn't save: {error}</span>
+          <button type="button" className="link-btn" onClick={() => setError(null)}>Dismiss</button>
+        </div>
+      )}
       <main id="main" tabIndex={-1}>
         <Page parts={parts} query={query} />
       </main>

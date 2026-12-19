@@ -1,7 +1,7 @@
 import { useRecord, navigate } from '../lib/hooks.js';
 import { update, deleteContact } from '../lib/db.js';
 import { displayName, socialUrl, safeUrl, SOCIAL_LABEL } from '../lib/contacts.js';
-import { Avatar, Loading, TypeBadges } from './common.jsx';
+import { Avatar, Loading, Tags, TypeBadges } from './common.jsx';
 import NotesSection from './NotesSection.jsx';
 import MediaSection from './MediaSection.jsx';
 
@@ -42,6 +42,7 @@ export default function ContactView({ id }) {
             <p className="muted">{[c.title, c.name ? c.company : ''].filter(Boolean).join(' · ')}</p>
           )}
           <TypeBadges types={c.types} />
+          <Tags tags={c.tags} />
         </div>
         <div className="row">
           <a className="btn" href={`#/contacts/${c.id}/edit`}>Edit</a>

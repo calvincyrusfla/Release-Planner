@@ -28,6 +28,21 @@ export function TypeBadges({ types = [] }) {
   );
 }
 
+export function Tags({ tags = [], link = true }) {
+  if (!tags.length) return null;
+  return (
+    <span className="tags">
+      {tags.map((t) =>
+        link ? (
+          <a key={t} className="tag" href={`#/contacts?q=${encodeURIComponent(t)}`}>#{t}</a>
+        ) : (
+          <span key={t} className="tag">#{t}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
 export function Chip({ active, onClick, children }) {
   return (
     <button type="button" className="chip" aria-pressed={active} onClick={onClick}>

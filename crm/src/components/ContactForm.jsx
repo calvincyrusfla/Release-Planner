@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { useGazetteer, useRecord, navigate } from '../lib/hooks.js';
-import { put, saveMedia, remove } from '../lib/db.js';
-import { CONTACT_TYPES, SOCIAL_PLATFORMS, SOCIAL_LABEL, emptyContact } from '../lib/contacts.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCollection, useGazetteer, useRecord, navigate } from '../lib/hooks.js';
+import { put, update, saveMedia, remove } from '../lib/db.js';
+import { CONTACT_TYPES, SOCIAL_PLATFORMS, SOCIAL_LABEL, emptyContact, mergeById } from '../lib/contacts.js';
 import { lookupPlace, addressQuery } from '../lib/geo.js';
 import { parseCardText } from '../lib/cardParser.js';
 import { recognizeCard } from '../lib/ocr.js';
 import { downscaleImage } from '../lib/images.js';
 import { Chip, Loading } from './common.jsx';
 import NotesSection from './NotesSection.jsx';
+import TagInput from './TagInput.jsx';
+import { allTags } from '../lib/search.js';
 import MediaSection from './MediaSection.jsx';
 
 export default function ContactForm({ id, scan }) {
@@ -20,7 +22,9 @@ export default function ContactForm({ id, scan }) {
 const blankAddress = () => ({ label: '', street: '', city: '', region: '', postal: '', country: '' });
 
 function Form({ initial, isNew, autoScan }) {
-  const [c, setC] = useState(initial);
+  const [c, setC] = useState(() => ({ tags: [], ...initial }));
+  const everyone = useCollection('contacts');
+  const tagSuggestions = useMemo(() => (everyone ? allTags(everyone) : []), [everyone]);
   const [error, setError] = useState('');
   const { index } = useGazetteer();
   const newMedia = useRef([]); // uploaded during this edit, removed on cancel
@@ -62,7 +66,16 @@ function Form({ initial, isNew, autoScan }) {
       addresses,
       updatedAt: new Date().toISOString(),
     };
-    await put('contacts', clean);
+    if (isNew) {
+      await put('contacts', clean);
+    } else {
+      // Merge in notes/photos a teammate added while this form was open.
+      await update('contacts', clean.id, (cur) => ({
+        ...clean,
+        notes: mergeById(initial.notes, clean.notes, cur.notes),
+        media: mergeById(initial.media, clean.media, cur.media),
+      }));
+    }
     navigate(`/contacts/${clean.id}`);
   };
 
@@ -119,6 +132,10 @@ function Form({ initial, isNew, autoScan }) {
               </Chip>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="chips-field">
+          <legend>Tags</legend>
+          <TagInput tags={c.tags} onChange={(tags) => set({ tags })} suggestions={tagSuggestions} />
         </fieldset>
       </section>
 

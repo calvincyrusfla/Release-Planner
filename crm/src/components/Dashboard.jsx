@@ -6,6 +6,7 @@ import { collectDeadlines, groupDeadlines, BUCKETS } from '../lib/deadlines.js';
 import { upcomingStops } from '../lib/tour.js';
 import { displayName, CONTACT_TYPES } from '../lib/contacts.js';
 import { Avatar, Loading } from './common.jsx';
+import SearchBox from './SearchBox.jsx';
 
 export async function toggleNoteDone(contact, noteId) {
   await update('contacts', contact.id, (cur) => ({
@@ -43,6 +44,8 @@ export default function Dashboard() {
           <a className="btn btn-primary" href="#/contacts/new">Add contact</a>
         </div>
       </div>
+
+      <SearchBox contacts={contacts} />
 
       <section aria-label="Totals" className="stats">
         <Stat label="Contacts" value={contacts.length} href="#/contacts" />

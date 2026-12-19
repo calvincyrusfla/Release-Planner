@@ -291,3 +291,42 @@ table.stops { width: 100%; border-collapse: collapse; min-width: 720px; }
   .match-actions { width: 100%; justify-content: flex-start; padding-left: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* tags & search */
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; color: var(--accent-2); background: rgba(255, 122, 61, 0.1);
+  border: 1px solid rgba(255, 122, 61, 0.35); text-decoration: none;
+}
+a.tag:hover { border-color: var(--accent-2); }
+.tag button { background: none; border: 0; color: inherit; font-size: 1rem; line-height: 1; padding: 0 0 0 2px; cursor: pointer; min-width: 24px; min-height: 24px; }
+.tag-input .chips { margin-bottom: 8px; }
+.tag-input .chips:empty { display: none; }
+.tag-input p { margin-top: 6px; }
+.chip-count { opacity: 0.7; font-weight: 500; margin-left: 2px; }
+.search-panel input[type="search"] { font-size: 1.05rem; min-height: 52px; }
+.search-results { list-style: none; margin: 10px 0 8px; padding: 0; }
+.search-result {
+  display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: var(--radius-sm);
+  color: var(--text); text-decoration: none; border-top: 1px solid var(--border);
+}
+.search-result:hover, .search-result:focus-visible { background: var(--surface-2); }
+.search-result .grow { display: flex; flex-direction: column; }
+.search-result .badges { margin: 0; }
+.pad-top { padding-top: 10px; }
+
+/* team */
+.gate { max-width: 440px; margin: 8vh auto; padding: 16px; }
+.gate-brand { margin-bottom: 20px; }
+.whoami { display: flex; align-items: center; gap: 6px; }
+.error-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  max-width: var(--max); margin: 12px auto 0; padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--danger); color: var(--danger); background: var(--surface);
+}
+.member-list { list-style: none; margin: 0; padding: 0; }
+.member-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.member-list li:first-child { border-top: 0; }
+.mode-badge { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 4px; background: var(--accent); color: var(--on-accent); }
+.mode-badge.local { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-strong); }

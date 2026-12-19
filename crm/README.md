@@ -5,7 +5,13 @@ no account, no server, no API key.
 
 ## What it does
 - **Contacts**: artists, promoters, venues, home stays, agents, press and more. Each profile holds
-  phone numbers, emails, social handles, links, any number of locations/addresses, photos, videos and notes.
+  phone numbers, emails, social handles, links, tags, any number of locations/addresses, photos,
+  videos and notes.
+- **Tags**: free-form labels such as `hip-hop`, `bass`, `festival`. Spelling variants count as
+  one tag: “Hip Hop”, “hip-hop” and “hiphop” are the same.
+- **Search** (Dashboard and Contacts): finds contacts by name, company, tag, notes, phone, and by
+  location: a Las Vegas, NV contact turns up for “las vegas”, “vegas”, “nevada” or “NV”; common
+  city nicknames (NYC, LA, Philly, NOLA, ATX, DFW…) work too.
 - **Business-card scan**: take a photo of a card (or pick one) and the app reads it on the device
   (Tesseract OCR) and fills in name, company, title, phone, email, website, socials and address.
   The card photo is kept on the profile. Always check the fields before saving.
@@ -19,9 +25,13 @@ no account, no server, no API key.
   another device, or export contacts to CSV for a spreadsheet.
 
 ## Where the data lives
-In the browser's IndexedDB on the device you use. Different browsers or computers do **not**
-share data automatically: use Backup → download, then import on the other device. Back up
-regularly, because clearing site data deletes it.
+Two modes:
+- **This device only** (default): the browser's IndexedDB. Different browsers or computers do
+  not share data; move it with Team & backup → download / import.
+- **Team database**: a shared Supabase project. Everyone signs in, only emails on the team list
+  can see anything, and changes appear for everyone live. Setup: [TEAM-SETUP.md](TEAM-SETUP.md).
+
+Either way, download a full backup now and then.
 
 ## How locations work
 Cities are matched against a built-in list of ~38,000 places from [GeoNames](https://www.geonames.org/)
@@ -39,4 +49,5 @@ npm run build     # production build in dist/
 
 ## Deploy on Netlify
 New site from this repo, **Base directory: `crm`**. Build command and publish directory come from
-`crm/netlify.toml`.
+`crm/netlify.toml`. For the team database, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+as environment variables (see TEAM-SETUP.md).

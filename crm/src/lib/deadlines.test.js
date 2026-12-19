@@ -89,3 +89,13 @@ describe('parseTourLines', () => {
     expect(errors).toEqual(['nonsense', '2027-02-30 Bad']);
   });
 });
+
+import { mergeById } from './contacts.js';
+describe('mergeById', () => {
+  it("keeps a teammate's new note while I edit, and my deletions", () => {
+    const base = [{ id: 1 }, { id: 2 }];
+    const mine = [{ id: 1, text: 'edited' }];          // I deleted 2, edited 1
+    const theirs = [{ id: 1 }, { id: 2 }, { id: 3 }]; // they added 3
+    expect(mergeById(base, mine, theirs)).toEqual([{ id: 1, text: 'edited' }, { id: 3 }]);
+  });
+});

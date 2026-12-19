@@ -1,27 +1,34 @@
 import { useMemo, useState } from 'react';
 import { useCollection, useRoute } from '../lib/hooks.js';
-import { CONTACT_TYPES, displayName, matchesSearch, primaryCity } from '../lib/contacts.js';
-import { Avatar, Chip, Loading, TypeBadges } from './common.jsx';
+import { CONTACT_TYPES, displayName, primaryCity } from '../lib/contacts.js';
+import { searchContacts, allTags, tagKey } from '../lib/search.js';
+import { Avatar, Chip, Loading, Tags, TypeBadges } from './common.jsx';
 
 export default function ContactList() {
   const contacts = useCollection('contacts');
   const { query } = useRoute();
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => query.get('q') || '');
+  const [tag, setTag] = useState(null);
   const [types, setTypes] = useState(() => (query.get('type') ? [query.get('type')] : []));
-  const [sort, setSort] = useState('name');
+  const [sort, setSort] = useState(() => (query.get('q') ? 'relevance' : 'name'));
 
   const list = useMemo(() => {
     if (!contacts) return [];
-    const out = contacts.filter(
-      (c) => matchesSearch(c, q) && (!types.length || (c.types || []).some((t) => types.includes(t))),
+    const out = searchContacts(contacts, q).filter(
+      (c) =>
+        (!types.length || (c.types || []).some((t) => types.includes(t))) &&
+        (!tag || (c.tags || []).some((t) => tagKey(t) === tagKey(tag))),
     );
+    if (q.trim() && sort === 'relevance') return out;
+    const cmp0 = () => 0;
     const cmp = {
       name: (a, b) => displayName(a).localeCompare(displayName(b)),
       recent: (a, b) => (a.updatedAt < b.updatedAt ? 1 : -1),
       city: (a, b) => primaryCity(a).localeCompare(primaryCity(b)) || displayName(a).localeCompare(displayName(b)),
-    }[sort];
+    }[sort] || cmp0;
     return out.sort(cmp);
-  }, [contacts, q, types, sort]);
+  }, [contacts, q, types, sort, tag]);
+  const tagList = useMemo(() => (contacts ? allTags(contacts) : []), [contacts]);
 
   if (!contacts) return <Loading />;
   const toggle = (k) => setTypes((t) => (t.includes(k) ? t.filter((x) => x !== k) : [...t, k]));
@@ -41,14 +48,18 @@ export default function ContactList() {
           <span className="sr-only">Search contacts</span>
           <input
             type="search"
-            placeholder="Search name, company, city, notes…"
+            placeholder="Search name, tag, genre, city, state, notes…"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => {
+              setQ(e.target.value);
+              window.history.replaceState(null, '', `#/contacts${e.target.value ? `?q=${encodeURIComponent(e.target.value)}` : ''}`);
+            }}
           />
         </label>
         <label className="inline">
           Sort
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="relevance">Best match</option>
             <option value="name">Name</option>
             <option value="city">City</option>
             <option value="recent">Recently updated</option>
@@ -65,6 +76,19 @@ export default function ContactList() {
           <button type="button" className="link-btn" onClick={() => setTypes([])}>Clear</button>
         )}
       </div>
+      {tagList.length > 0 && (
+        <div className="chips" role="group" aria-label="Filter by tag">
+          <span className="small muted">Tags</span>
+          {tagList.slice(0, 30).map(({ tag: t, count }) => (
+            <Chip key={tagKey(t)} active={!!tag && tagKey(tag) === tagKey(t)} onClick={() => setTag(tag && tagKey(tag) === tagKey(t) ? null : t)}>
+              #{t} <span className="chip-count">{count}</span>
+            </Chip>
+          ))}
+        </div>
+      )}
+      {q.trim() && (
+        <p className="small muted" aria-live="polite">{list.length} {list.length === 1 ? 'match' : 'matches'} for “{q.trim()}”</p>
+      )}
 
       {list.length === 0 ? (
         <div className="empty">
@@ -94,6 +118,7 @@ export default function ContactList() {
                     {c.name && c.company && <span className="small muted">{c.company}</span>}
                     {primaryCity(c) && <span className="small muted">{primaryCity(c)}</span>}
                     <TypeBadges types={c.types} />
+                    <Tags tags={c.tags} link={false} />
                   </div>
                   {open > 0 && <span className="pill" title="Open deadlines">{open} due</span>}
                 </a>

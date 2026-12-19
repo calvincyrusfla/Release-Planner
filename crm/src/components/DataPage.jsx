@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { exportAll, importAll, getAll } from '../lib/db.js';
+import { exportAll, importAll, getAll, teamMode, teamSource, copyLocalToTeam, localDataSummary } from '../lib/db.js';
+import { useTeam } from '../lib/team.js';
+import { saveTeamConfig, clearTeamConfig, isValidSupabaseUrl } from '../lib/store/config.js';
 import { contactsToCsv } from '../lib/csv.js';
 import { formatBytes } from '../lib/images.js';
 import { todayISO } from '../lib/dates.js';
@@ -66,13 +68,9 @@ export default function DataPage() {
 
   return (
     <div className="stack-lg narrow-page">
-      <h1>Backup &amp; sharing</h1>
-      <p>
-        Your contacts, tours, photos and videos are saved in <strong>this browser on this device</strong>. Nothing is
-        sent to a server. To move data to another computer or share it with the team, download a backup and import
-        it there.
-      </p>
+      <h1>Team &amp; backup</h1>
       {msg && <p className={`alert ${msg.ok ? 'ok' : 'danger'}`} role="status">{msg.text}</p>}
+      {teamMode ? <TeamSection /> : <ConnectSection />}
 
       <section className="panel stack">
         <h2>Download</h2>
@@ -80,22 +78,29 @@ export default function DataPage() {
           <button type="button" className="btn btn-primary" onClick={backup} disabled={busy}>Download full backup (.json)</button>
           <button type="button" className="btn" onClick={csv}>Export contacts to spreadsheet (.csv)</button>
         </div>
-        <p className="small muted">The full backup includes photos and videos. The CSV has contact details and open deadlines only.</p>
+        <p className="small muted">
+          The full backup includes photos and videos{teamMode ? ' from the team database' : ''}. The CSV has contact
+          details, tags and open deadlines only.
+        </p>
       </section>
 
       <section className="panel stack">
         <h2>Import a backup</h2>
-        <label className="inline">
-          <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
-          Replace everything here (otherwise merge: matching contacts are updated, others are kept)
-        </label>
+        {teamMode ? (
+          <p className="small muted">Contacts in the file are added to the team database; ones that already exist are updated.</p>
+        ) : (
+          <label className="inline">
+            <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+            Replace everything here (otherwise merge: matching contacts are updated, others are kept)
+          </label>
+        )}
         <div>
           <button type="button" className="btn" onClick={() => file.current.click()} disabled={busy}>Choose backup file…</button>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files[0])} />
         </div>
       </section>
 
-      <section className="panel stack">
+      {!teamMode && <section className="panel stack">
         <h2>Storage</h2>
         {usage && (
           <p className="small">Using {formatBytes(usage.usage)} of about {formatBytes(usage.quota)} available to this site.</p>
@@ -108,7 +113,215 @@ export default function DataPage() {
             <span className="small muted">Browsers can clear site data when space runs low. Back up regularly either way.</span>
           </div>
         )}
-      </section>
+      </section>}
     </div>
+  );
+}
+
+function ConnectSection() {
+  const [url, setUrl] = useState('');
+  const [key, setKey] = useState('');
+  const [err, setErr] = useState('');
+  return (
+    <>
+      <section className="panel stack">
+        <h2><span className="mode-badge local">This device only</span></h2>
+        <p>
+          Your contacts, tours, photos and videos are saved in <strong>this browser on this device</strong>. To share
+          one live contact book with the whole team, connect a team database below.
+        </p>
+      </section>
+      <form
+        className="panel stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!isValidSupabaseUrl(url)) return setErr('That doesn\u2019t look like a Supabase project URL (https://….supabase.co).');
+          if (key.trim().length < 20) return setErr('Paste the project\u2019s publishable (anon) key.');
+          saveTeamConfig(url, key);
+          window.location.reload();
+        }}
+      >
+        <h2>Connect the team database</h2>
+        <p className="small muted">
+          One person sets up a free Supabase project once (see <code>crm/TEAM-SETUP.md</code>). Then paste its
+          Project URL and publishable key here, or have them built into the site so nobody has to paste anything.
+          After connecting you can copy what's saved in this browser into the team database.
+        </p>
+        {err && <p className="alert danger" role="alert">{err}</p>}
+        <label className="field">
+          <span>Project URL</span>
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://abcdefgh.supabase.co" />
+        </label>
+        <label className="field">
+          <span>Publishable (anon) key</span>
+          <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="sb_publishable_… or eyJ…" />
+        </label>
+        <div><button type="submit" className="btn btn-primary">Connect</button></div>
+      </form>
+    </>
+  );
+}
+
+function TeamSection() {
+  const team = useTeam();
+  const [local, setLocal] = useState(null);
+  const [copy, setCopy] = useState(null);
+
+  useEffect(() => {
+    localDataSummary().then(setLocal).catch(() => setLocal(null));
+  }, []);
+
+  const runCopy = async () => {
+    if (!window.confirm(`Copy ${local.contacts} contacts and ${local.tours} tours from this browser into the team database? Contacts already there with the same ID are overwritten.`)) return;
+    setCopy({ done: 0, total: 1 });
+    try {
+      const n = await copyLocalToTeam((done, total) => setCopy({ done, total }));
+      setCopy({ finished: `Copied ${n.contacts} contacts, ${n.tours} tours and ${n.media} files.` });
+    } catch (e) {
+      setCopy({ error: e.message });
+    }
+  };
+
+  return (
+    <>
+      <section className="panel stack">
+        <h2><span className="mode-badge">Team database</span></h2>
+        <p>
+          Everyone signed in sees the same contacts, tours, notes and files, and changes show up for the others right
+          away. You're signed in as <strong>{team.email}</strong> ({team.role}).
+        </p>
+        {teamSource === 'browser' && (
+          <div>
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => {
+                if (!window.confirm('Disconnect this browser from the team database? Nothing is deleted.')) return;
+                clearTeamConfig();
+                team.signOut().finally(() => window.location.reload());
+              }}
+            >
+              Disconnect this browser
+            </button>
+          </div>
+        )}
+      </section>
+
+      {local && local.contacts + local.tours > 0 && (
+        <section className="panel stack">
+          <h2>Contacts saved in this browser</h2>
+          <p className="small">
+            This browser still holds {local.contacts} contacts and {local.tours} tours from before the team database
+            was connected.
+          </p>
+          {copy?.finished ? (
+            <p className="alert ok">{copy.finished}</p>
+          ) : copy?.error ? (
+            <p className="alert danger">Copy failed: {copy.error}</p>
+          ) : copy ? (
+            <div role="status" className="stack">
+              <span className="small">Copying {copy.done} of {copy.total}…</span>
+              <progress max={copy.total} value={copy.done} />
+            </div>
+          ) : (
+            <div><button type="button" className="btn btn-primary" onClick={runCopy}>Copy them into the team database</button></div>
+          )}
+        </section>
+      )}
+
+      <Members />
+    </>
+  );
+}
+
+function Members() {
+  const team = useTeam();
+  const sb = team.client;
+  const [members, setMembers] = useState(null);
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState('member');
+  const [err, setErr] = useState('');
+  const isAdmin = team.role === 'admin';
+
+  const load = () =>
+    sb.from('team_members').select('*').order('email').then(({ data, error }) => {
+      if (error) setErr(error.message);
+      else setMembers(data);
+    });
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const run = async (promise) => {
+    setErr('');
+    const { error } = await promise;
+    if (error) setErr(error.message);
+    load();
+  };
+
+  return (
+    <section className="panel stack">
+      <h2>Team members</h2>
+      <p className="small muted">
+        Only these emails can see the contact book. New people create an account on the sign-in screen with the same
+        email.
+      </p>
+      {err && <p className="alert danger" role="alert">{err}</p>}
+      {!members ? (
+        <p className="muted">Loading…</p>
+      ) : (
+        <ul className="member-list">
+          {members.map((m) => (
+            <li key={m.email}>
+              <span className="grow">{m.email}{m.email === team.email && <span className="muted"> (you)</span>}</span>
+              {isAdmin && m.email !== team.email ? (
+                <>
+                  <select aria-label={`Role for ${m.email}`} value={m.role} onChange={(e) => run(sb.from('team_members').update({ role: e.target.value }).eq('email', m.email))}>
+                    <option value="member">Member</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  <button
+                    type="button"
+                    className="link-btn danger"
+                    onClick={() => window.confirm(`Remove ${m.email} from the team?`) && run(sb.from('team_members').delete().eq('email', m.email))}
+                  >
+                    Remove
+                  </button>
+                </>
+              ) : (
+                <span className="small muted">{m.role === 'admin' ? 'Admin' : 'Member'}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {isAdmin ? (
+        <form
+          className="row wrap end"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const clean = email.trim().toLowerCase();
+            if (!clean) return;
+            run(sb.from('team_members').insert({ email: clean, role, added_by: team.email }));
+            setEmail('');
+          }}
+        >
+          <label className="field grow">
+            <span>Add a teammate's email</span>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@americangrime.com" />
+          </label>
+          <label className="field">
+            <span>Role</span>
+            <select value={role} onChange={(e) => setRole(e.target.value)}>
+              <option value="member">Member</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <button type="submit" className="btn btn-primary">Add to team</button>
+        </form>
+      ) : (
+        <p className="small muted">Ask an admin to add or remove people.</p>
+      )}
+    </section>
   );
 }
