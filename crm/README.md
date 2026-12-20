@@ -25,7 +25,7 @@ on is in one person's head. Grime Book fixes that.
 - **One book for the whole team.** With the team database, everyone sees the same contacts live,
   and nobody's note is lost when two people edit at once.
 
-[Watch the 25-second demo](docs/demo.mp4): scan a card, save it, see it on the tour.
+[Watch the 45-second launch film](docs/grime-book-45s.mp4) (with voiceover and music; [script](docs/video-script.md)), or the [25-second silent demo](docs/demo.mp4): scan a card, save it, see it on the tour.
 
 [![Demo: scanning a card](docs/demo-poster.png)](docs/demo.mp4)
 

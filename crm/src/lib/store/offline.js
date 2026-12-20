@@ -65,11 +65,19 @@ export function withOffline(remote, notify) {
       const queued = (await outboxAll()).filter((o) => o.store === store && o.key === id).pop();
       if (queued) return queued.op === 'remove' ? null : queued.value;
       try {
-        return await attempt(() => remote.get(store, id));
+        const item = await attempt(() => remote.get(store, id));
+        // Keep this record on the device too: a contact opened straight from a link
+        // never loads the full list, and offline edits need a copy to build on.
+        if (item && store !== 'media') cacheSet(`one:${store}:${id}`, item).catch(() => {});
+        return item;
       } catch (err) {
         if (!isNetworkError(err)) throw err;
         const all = (await cacheGet(`all:${store}`)) || [];
-        return all.find((x) => x.id === id) || null;
+        const fromList = all.find((x) => x.id === id);
+        const own = await cacheGet(`one:${store}:${id}`);
+        // whichever saved copy is newer
+        if (fromList && own) return (own.updatedAt || '') > (fromList.updatedAt || '') ? own : fromList;
+        return fromList || own || null;
       }
     },
     async put(store, value) {
@@ -95,7 +103,8 @@ export function withOffline(remote, notify) {
       try { return await attempt(() => remote.update(store, id, patch)); } catch (err) {
         if (!isNetworkError(err)) throw err;
         const cur = await api.get(store, id);
-        if (!cur) return null;
+        // No saved copy to build on: say so rather than dropping the change quietly.
+        if (!cur) throw new Error("You're offline and this record isn't saved on this device yet. Try again when you're back online.");
         const queuedBase = (await outboxAll()).find((o) => o.store === store && o.key === id && o.base)?.base;
         const next = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch), updatedAt: new Date().toISOString() };
         await queue({ op: 'update', store, key: id, base: queuedBase || cur, value: next });
