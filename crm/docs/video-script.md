@@ -1,7 +1,7 @@
 # Grime Book: 45-second launch film
 
-**File:** [`grime-book-45s.mp4`](grime-book-45s.mp4) (1920×1080, 30 fps, 45.0 s, stereo AAC, −15 LUFS)
-**Voice:** ElevenLabs "Graham – Deep Commercial Narrator", model eleven_v4, one take
+**File:** [`grime-book-45s.mp4`](grime-book-45s.mp4) (1920×1080, 30 fps, 45.0 s, stereo AAC, about −14.5 LUFS)
+**Voice:** ElevenLabs "Graham – Deep Commercial Narrator", model eleven_v4: one take for the script, plus a separate take for the opening line
 **Music:** ElevenLabs Music (eleven_music_v2_5), 46 s instrumental, dark minimal grime / UK garage at 140 BPM.
 The music dips under the voice (sidechain compression) and fades out over the last 2.4 s.
 **Footage:** real screen recordings of the app, made with Playwright:
@@ -15,7 +15,7 @@ Nothing on screen is mocked.
 
 | Time | Scene | On screen | Voiceover |
 |---|---|---|---|
-| 0.0–3.6 | Cold open | "Every show starts with a **name.**" | Every show starts with a name. |
+| 0.0–3.6 | Cold open | "Your tours, made **easy.**" | Your tours, made easy. |
 | 3.6–8.4 | Logo | App icon, "Grime Book", "The contact book for American Grime." | Meet Grime Book. The contact book for American Grime. |
 | 8.4–13.4 | Scan (phone) | The live scanner reads a business card. Quick add opens, the contact is saved and their profile appears. Caption: "Scan a card. / It reads itself." | Point your camera at a business card. It reads itself. Done. |
 | 13.4–17.3 | Today (phone) | Deadlines, next show, who to call. Caption: "Today. / What needs you, first." | Open the app, and Today shows exactly what needs you. |
