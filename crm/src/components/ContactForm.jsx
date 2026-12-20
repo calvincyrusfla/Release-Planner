@@ -14,16 +14,18 @@ import MediaSection from './MediaSection.jsx';
 import { buildIdentityIndex, findExisting } from '../lib/importer.js';
 import { displayName } from '../lib/contacts.js';
 
-export default function ContactForm({ id, scan }) {
+export default function ContactForm({ id, scan, section, onDone }) {
   const existing = useRecord('contacts', id || '__none__');
   if (id && existing === undefined) return <Loading />;
   if (id && existing === null) return <p>Contact not found. <a href="#/contacts">Back</a></p>;
-  return <Form initial={id ? existing : emptyContact()} isNew={!id} autoScan={scan} />;
+  return <Form initial={id ? existing : emptyContact()} isNew={!id} autoScan={scan} section={section} onDone={onDone} />;
 }
 
 const blankAddress = () => ({ label: '', street: '', city: '', region: '', postal: '', country: '' });
 
-function Form({ initial, isNew, autoScan }) {
+// With `section` ('basics' | 'reach' | 'places'), only that part is shown, for editing in place on the profile.
+function Form({ initial, isNew, autoScan, section, onDone }) {
+  const show = (name) => !section || section === name;
   const [c, setC] = useState(() => ({ tags: [], ...initial }));
   const everyone = useCollection('contacts');
   const tagSuggestions = useMemo(() => (everyone ? allTags(everyone) : []), [everyone]);
@@ -80,26 +82,28 @@ function Form({ initial, isNew, autoScan }) {
         media: mergeById(initial.media, clean.media, cur.media),
       }));
     }
-    navigate(`/contacts/${clean.id}`);
+    if (onDone) onDone();
+    else navigate(`/contacts/${clean.id}`);
   };
 
   const cancel = async () => {
     for (const mid of newMedia.current) await remove('media', mid);
-    navigate(isNew ? '/contacts' : `/contacts/${c.id}`);
+    if (onDone) onDone();
+    else navigate(isNew ? '/contacts' : `/contacts/${c.id}`);
   };
 
   return (
-    <form className="stack-lg contact-form" onSubmit={submit} noValidate>
-      <div className="page-head">
+    <form className={section ? 'stack inline-edit' : 'stack-lg contact-form'} onSubmit={submit} noValidate aria-label={section ? 'Edit section' : undefined}>
+      {!section && <div className="page-head">
         <h1>{isNew ? 'New contact' : `Edit ${initial.name || initial.company}`}</h1>
         <div className="row">
           <button type="button" className="btn" onClick={cancel}>Cancel</button>
           <button type="submit" className="btn btn-primary">Save contact</button>
         </div>
-      </div>
+      </div>}
       {error && <p className="alert danger" role="alert">{error}</p>}
 
-      <CardScanner
+      {!section && <CardScanner
         autoOpen={autoScan}
         onResult={async ({ fields, image }) => {
           let mediaItem = null;
@@ -109,10 +113,10 @@ function Form({ initial, isNew, autoScan }) {
           }
           setC((x) => mergeScan(x, fields, mediaItem));
         }}
-      />
+      />}
 
-      <section className="panel" aria-labelledby="basic-h">
-        <h2 id="basic-h">Basics</h2>
+      {show('basics') && <section className={section ? '' : 'panel'} aria-labelledby="basic-h">
+        <h2 id="basic-h" className={section ? 'sr-only' : ''}>Basics</h2>
         <div className="form-grid">
           <label className="field">
             <span>Name</span>
@@ -146,10 +150,10 @@ function Form({ initial, isNew, autoScan }) {
           <legend>Tags</legend>
           <TagInput tags={c.tags} onChange={(tags) => set({ tags })} suggestions={tagSuggestions} />
         </fieldset>
-      </section>
+      </section>}
 
-      <section className="panel" aria-labelledby="reach-h">
-        <h2 id="reach-h">Phone, email, social &amp; links</h2>
+      {show('reach') && <section className={section ? '' : 'panel'} aria-labelledby="reach-h">
+        <h2 id="reach-h" className={section ? 'sr-only' : ''}>Phone, email, social &amp; links</h2>
         <Repeater
           title="Phone numbers"
           items={c.phones}
@@ -204,10 +208,10 @@ function Form({ initial, isNew, autoScan }) {
             </>
           )}
         />
-      </section>
+      </section>}
 
-      <section className="panel" aria-labelledby="addr-h">
-        <h2 id="addr-h">Locations &amp; addresses</h2>
+      {show('places') && <section className={section ? '' : 'panel'} aria-labelledby="addr-h">
+        <h2 id="addr-h" className={section ? 'sr-only' : ''}>Locations &amp; addresses</h2>
         <p className="small muted">
           The city places this contact on the map, so Tour Builder can find them within 80 miles of a tour stop.
           A street address is optional.
@@ -255,8 +259,10 @@ function Form({ initial, isNew, autoScan }) {
           );
         })}
         <button type="button" className="btn" onClick={() => addTo('addresses', blankAddress())}>Add location</button>
-      </section>
+      </section>}
 
+      {!section && (
+      <MoreDetails collapsed={isNew}>
       <section className="panel" aria-labelledby="media-h">
         <h2 id="media-h">Photos &amp; videos</h2>
         <MediaSection media={c.media} onChange={onMedia} avatarId={c.avatarId} onAvatar={(avatarId) => set({ avatarId })} />
@@ -266,12 +272,25 @@ function Form({ initial, isNew, autoScan }) {
         <h2 id="notes-h">Notes &amp; deadlines</h2>
         <NotesSection notes={c.notes} onChange={(notes) => set({ notes })} />
       </section>
+      </MoreDetails>
+      )}
 
-      <div className="row end">
+      <div className={section ? 'row end' : 'row end action-dock'}>
         <button type="button" className="btn" onClick={cancel}>Cancel</button>
-        <button type="submit" className="btn btn-primary">Save contact</button>
+        <button type="submit" className="btn btn-primary">{section ? 'Save' : 'Save contact'}</button>
       </div>
     </form>
+  );
+}
+
+// New contacts start with the essentials; photos and notes fold away until needed.
+function MoreDetails({ collapsed, children }) {
+  if (!collapsed) return <>{children}</>;
+  return (
+    <details className="more-details">
+      <summary>More details: photos, videos, notes &amp; deadlines</summary>
+      <div className="stack-lg">{children}</div>
+    </details>
   );
 }
 

@@ -55,3 +55,23 @@ export function relativeDays(iso, today) {
   if (n > 0) return `in ${n} days`;
   return `${-n} days overdue`;
 }
+
+// Same day next month, clamped to the month's last day (Jan 31 + 1 month = Feb 28/29).
+export function addMonths(iso, n) {
+  const m = ISO.exec(iso);
+  const y = Number(m[1]);
+  const mo = Number(m[2]) - 1 + n;
+  const target = new Date(y, mo, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(Number(m[3]), last));
+  return toISODate(target);
+}
+
+export function agoText(iso, today) {
+  const n = daysBetween(iso, today);
+  if (n <= 0) return 'today';
+  if (n === 1) return 'yesterday';
+  if (n < 14) return `${n} days ago`;
+  if (n < 60) return `${Math.round(n / 7)} weeks ago`;
+  return `${Math.round(n / 30)} months ago`;
+}

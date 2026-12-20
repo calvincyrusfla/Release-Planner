@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import { useRecord, navigate } from '../lib/hooks.js';
+import { lastContacted } from '../lib/deadlines.js';
+import { agoText, todayISO, toISODate } from '../lib/dates.js';
+import ContactForm from './ContactForm.jsx';
 import { update, deleteContactWithUndo } from '../lib/db.js';
 import { toast } from '../ui/feedback.js';
-import { displayName, socialUrl, safeUrl, SOCIAL_LABEL } from '../lib/contacts.js';
+import { displayName, socialUrl, safeUrl, SOCIAL_LABEL, primaryCity } from '../lib/contacts.js';
 import { Avatar, Loading, Tags, TypeBadges } from './common.jsx';
 import NotesSection from './NotesSection.jsx';
 import MediaSection from './MediaSection.jsx';
@@ -11,8 +15,48 @@ export function mapUrl(a) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
 
+const digits = (v) => v.replace(/[^\d+]/g, '');
+
+function ActionBar({ c }) {
+  const phone = c.phones?.[0]?.value;
+  const email = c.emails?.[0]?.value;
+  const ig = c.socials?.find((s) => s.platform === 'instagram');
+  const place = c.addresses?.find((a) => a.city || a.street);
+  const items = [
+    phone && { label: 'Call', href: `tel:${digits(phone)}`, icon: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2' },
+    phone && { label: 'Text', href: `sms:${digits(phone)}`, icon: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z' },
+    email && { label: 'Email', href: `mailto:${email}`, icon: 'M3 6h18v12H3zM3 7l9 6 9-6' },
+    ig && { label: 'Instagram', href: socialUrl('instagram', ig.value), icon: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01', external: true },
+    place && { label: 'Maps', href: mapUrl(place), icon: 'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', external: true },
+  ].filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <nav className="action-bar" aria-label={`Contact ${displayName(c)}`}>
+      {items.map((it) => (
+        <a key={it.label} href={it.href} {...(it.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={it.icon} /></svg>
+          <span>{it.label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function Section({ id, title, editing, onEdit, children, editor }) {
+  return (
+    <section className="panel" aria-labelledby={`${id}-h`}>
+      <div className="row between">
+        <h2 id={`${id}-h`}>{title}</h2>
+        {onEdit && !editing && <button type="button" className="link-btn" onClick={onEdit} aria-label={`Edit ${title.toLowerCase()}`}>Edit</button>}
+      </div>
+      {editing ? editor : children}
+    </section>
+  );
+}
+
 export default function ContactView({ id }) {
   const c = useRecord('contacts', id);
+  const [editing, setEditing] = useState(null);
   if (c === undefined) return <Loading />;
   if (c === null) {
     return (
@@ -30,31 +74,44 @@ export default function ContactView({ id }) {
   };
 
   const hasInfo = c.phones?.length || c.emails?.length || c.socials?.length || c.links?.length;
+  const editor = (section) => <ContactForm id={c.id} section={section} onDone={() => setEditing(null)} key={section} />;
+  const last = lastContacted(c);
+  const city = primaryCity(c);
 
   return (
     <div className="stack-lg">
       <a href="#/contacts" className="small">← Contacts</a>
-      <div className="profile-head">
-        <Avatar contact={c} size={88} />
+      <header className="profile-hero">
+        <Avatar contact={c} size={112} />
         <div className="profile-title">
-          <h1>{displayName(c)}</h1>
-          {(c.title || (c.name && c.company)) && (
-            <p className="muted">{[c.title, c.name ? c.company : ''].filter(Boolean).join(' · ')}</p>
+          {editing === 'basics' ? editor('basics') : (
+            <>
+              <h1 className="profile-name">{displayName(c)}</h1>
+              {(c.title || (c.name && c.company) || city) && (
+                <p className="profile-sub">{[c.title, c.name ? c.company : '', city].filter(Boolean).join(' · ')}</p>
+              )}
+              <TypeBadges types={c.types} />
+              <Tags tags={c.tags} />
+              <p className="small muted last-contacted">
+                {last
+                  ? `Last ${{ call: 'called', text: 'texted', email: 'emailed', meeting: 'met' }[last.kind]} ${agoText(toISODate(new Date(last.createdAt)), todayISO())}${last.by ? ` by ${last.by.split('@')[0]}` : ''}`
+                  : 'No calls or meetings logged yet'}
+              </p>
+            </>
           )}
-          <TypeBadges types={c.types} />
-          <Tags tags={c.tags} />
         </div>
-        <div className="row">
-          <a className="btn" href={`#/contacts/${c.id}/edit`}>Edit</a>
-          <button type="button" className="btn btn-danger" onClick={del}>Delete</button>
+        <div className="row profile-tools">
+          {editing !== 'basics' && <button type="button" className="btn btn-sm" onClick={() => setEditing('basics')}>Edit name &amp; tags</button>}
+          <a className="btn btn-sm" href={`#/contacts/${c.id}/edit`}>Edit all</a>
+          <button type="button" className="btn btn-sm btn-danger" onClick={del}>Delete</button>
         </div>
-      </div>
+      </header>
+      <ActionBar c={c} />
 
       <div className="grid-2">
         <div className="stack-lg">
-          <section className="panel" aria-labelledby="info-h">
-            <h2 id="info-h">Contact info</h2>
-            {!hasInfo && <p className="muted">No phone, email or links yet. <a href={`#/contacts/${c.id}/edit`}>Add some</a>.</p>}
+          <Section id="info" title="Contact info" editing={editing === 'reach'} onEdit={() => setEditing('reach')} editor={editor('reach')}>
+            {!hasInfo && <p className="muted">No phone, email or links yet. <button type="button" className="link-btn" onClick={() => setEditing('reach')}>Add some</button></p>}
             <dl className="info">
               {c.phones?.map((p, i) => (
                 <div key={`p${i}`}>
@@ -87,10 +144,9 @@ export default function ContactView({ id }) {
                 );
               })}
             </dl>
-          </section>
+          </Section>
 
-          <section className="panel" aria-labelledby="loc-h">
-            <h2 id="loc-h">Locations</h2>
+          <Section id="loc" title="Locations" editing={editing === 'places'} onEdit={() => setEditing('places')} editor={editor('places')}>
             {!c.addresses?.length ? (
               <p className="muted">
                 No location yet. Add a city so this contact shows up in Tour Builder searches.
@@ -115,7 +171,7 @@ export default function ContactView({ id }) {
                 ))}
               </ul>
             )}
-          </section>
+          </Section>
 
           <section className="panel" aria-labelledby="media-h">
             <h2 id="media-h">Photos &amp; videos</h2>
