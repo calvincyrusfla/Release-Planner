@@ -1,5 +1,6 @@
 import { useRecord, navigate } from '../lib/hooks.js';
-import { update, deleteContact } from '../lib/db.js';
+import { update, deleteContactWithUndo } from '../lib/db.js';
+import { toast } from '../ui/feedback.js';
 import { displayName, socialUrl, safeUrl, SOCIAL_LABEL } from '../lib/contacts.js';
 import { Avatar, Loading, Tags, TypeBadges } from './common.jsx';
 import NotesSection from './NotesSection.jsx';
@@ -24,9 +25,8 @@ export default function ContactView({ id }) {
 
   const save = (patch) => update('contacts', c.id, patch);
   const del = async () => {
-    if (!window.confirm(`Delete ${displayName(c)} and all their notes and media? This cannot be undone.`)) return;
-    await deleteContact(c);
     navigate('/contacts');
+    await deleteContactWithUndo(c, { toast, label: displayName(c) });
   };
 
   const hasInfo = c.phones?.length || c.emails?.length || c.socials?.length || c.links?.length;
@@ -122,6 +122,7 @@ export default function ContactView({ id }) {
             <MediaSection
               media={c.media}
               onChange={(media) => save({ media })}
+              onRestore={(m) => save((cur) => ({ media: [...cur.media.filter((x) => x.id !== m.id), m] }))}
               avatarId={c.avatarId}
               onAvatar={(avatarId) => save({ avatarId })}
             />
@@ -130,7 +131,11 @@ export default function ContactView({ id }) {
 
         <section className="panel" aria-labelledby="notes-h">
           <h2 id="notes-h">Notes &amp; deadlines</h2>
-          <NotesSection notes={c.notes} onChange={(notes) => save({ notes })} />
+          <NotesSection
+            notes={c.notes}
+            onChange={(notes) => save({ notes })}
+            onRestore={(note) => save((cur) => ({ notes: [note, ...cur.notes.filter((n) => n.id !== note.id)] }))}
+          />
         </section>
       </div>
     </div>

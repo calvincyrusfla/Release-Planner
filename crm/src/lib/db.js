@@ -56,6 +56,18 @@ export async function saveMedia(blob, { name = '', kind } = {}) {
   return meta;
 }
 
+// Delete now, offer Undo; photos and videos are only removed once the Undo window passes.
+export async function deleteContactWithUndo(contact, { toast, label }) {
+  await remove('contacts', contact.id);
+  toast(`Deleted ${label}`, {
+    undo: () => put('contacts', contact),
+    onExpire: async () => {
+      const ids = new Set([...(contact.media || []).map((m) => m.id), contact.avatarId].filter(Boolean));
+      for (const id of ids) await remove('media', id).catch(() => {});
+    },
+  });
+}
+
 export async function deleteContact(contact) {
   for (const m of contact.media || []) await remove('media', m.id);
   if (contact.avatarId && !(contact.media || []).some((m) => m.id === contact.avatarId)) {

@@ -3,7 +3,7 @@
 // private "media" bucket. Row-level security lets only team members in.
 import { createClient } from '@supabase/supabase-js';
 
-const RECORD_STORES = ['contacts', 'tours'];
+const RECORD_STORES = ['contacts', 'tours', 'lists'];
 const PAGE = 1000;
 
 export function createRemoteBackend({ url, key }, notify) {
@@ -38,7 +38,7 @@ export function createRemoteBackend({ url, key }, notify) {
   function startRealtime() {
     if (channel) return;
     channel = sb.channel('crm-changes');
-    for (const table of ['contacts', 'tours', 'media']) {
+    for (const table of ['contacts', 'tours', 'media', 'lists']) {
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => notify(table));
     }
     channel.subscribe();

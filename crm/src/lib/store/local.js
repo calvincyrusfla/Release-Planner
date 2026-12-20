@@ -1,7 +1,9 @@
 // Local backend: IndexedDB in this browser.
 const DB_NAME = 'american-grime-crm';
-const DB_VERSION = 1;
-const STORES = ['contacts', 'tours', 'media'];
+const DB_VERSION = 2;
+// lists: saved searches. outbox/cache: offline support for team mode.
+const STORES = ['contacts', 'tours', 'media', 'lists'];
+const ALL_STORES = [...STORES, 'outbox', 'cache'];
 
 let dbPromise = null;
 function open() {
@@ -10,7 +12,7 @@ function open() {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
-        for (const s of STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+        for (const s of ALL_STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -19,14 +21,14 @@ function open() {
   return dbPromise;
 }
 
-function wrap(req) {
+export function wrap(req) {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
-async function tx(store, mode, fn) {
+export async function tx(store, mode, fn) {
   const db = await open();
   const t = db.transaction(store, mode);
   const result = await fn(t.objectStore(store));

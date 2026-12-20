@@ -2,11 +2,13 @@ import { useRef, useState } from 'react';
 import { saveMedia, remove } from '../lib/db.js';
 import { useMediaUrl } from '../lib/hooks.js';
 import { downscaleImage, formatBytes } from '../lib/images.js';
+import { toast, confirmDialog } from '../ui/feedback.js';
+import Modal from '../ui/Modal.jsx';
 
 const VIDEO_WARN = 150 * 1024 * 1024;
 
 // Photos and videos. Controlled: media list + onChange; avatarId + onAvatar.
-export default function MediaSection({ media = [], onChange, avatarId, onAvatar }) {
+export default function MediaSection({ media = [], onChange, avatarId, onAvatar, onRestore }) {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState(null);
@@ -17,7 +19,12 @@ export default function MediaSection({ media = [], onChange, avatarId, onAvatar 
       const added = [];
       for (const file of files) {
         if (file.type.startsWith('video/') && file.size > VIDEO_WARN) {
-          if (!window.confirm(`${file.name} is ${formatBytes(file.size)}. Large videos fill up browser storage fast. Add it anyway?`)) continue;
+          const ok = await confirmDialog({
+            title: `Add a ${formatBytes(file.size)} video?`,
+            body: `${file.name} is large. Big videos fill up storage fast; a YouTube or Drive link in the contact's Links is often better.`,
+            confirmLabel: 'Add it anyway',
+          });
+          if (!ok) continue;
         }
         const blob = file.type.startsWith('image/') ? await downscaleImage(file) : file;
         added.push(await saveMedia(blob, { name: file.name }));
@@ -36,10 +43,16 @@ export default function MediaSection({ media = [], onChange, avatarId, onAvatar 
   };
 
   const del = async (m) => {
-    if (!window.confirm(`Delete ${m.name || 'this file'}?`)) return;
+    const wasAvatar = avatarId === m.id;
     onChange(media.filter((x) => x.id !== m.id));
-    if (avatarId === m.id) onAvatar?.(null);
-    await remove('media', m.id);
+    if (wasAvatar) onAvatar?.(null);
+    toast(`Deleted ${m.kind === 'video' ? 'video' : 'photo'}`, {
+      undo: () => {
+        (onRestore || ((x) => onChange([...media.filter((y) => y.id !== x.id), x])))(m);
+        if (wasAvatar) onAvatar?.(m.id);
+      },
+      onExpire: () => remove('media', m.id),
+    });
   };
 
   return (
@@ -105,13 +118,12 @@ function MediaThumb({ m, onOpen }) {
 function Lightbox({ m, onClose }) {
   const url = useMediaUrl(m.id);
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={m.name || 'Media'} onClick={onClose}
-      onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="btn lightbox-close" onClick={onClose} autoFocus>Close</button>
+    <Modal label={m.name || (m.kind === 'video' ? 'Video' : 'Photo')} onClose={onClose} className="modal-media">
+      <div className="lightbox-inner">
+        <button type="button" className="btn lightbox-close" onClick={onClose}>Close</button>
         {url && (m.kind === 'video' ? <video src={url} controls autoPlay /> : <img src={url} alt={m.name || ''} />)}
         {url && <a className="small" href={url} download={m.name || 'file'}>Download</a>}
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -51,6 +51,16 @@ export function Chip({ active, onClick, children }) {
   );
 }
 
-export function Loading() {
-  return <p className="muted" role="status">Loading…</p>;
+// Grey placeholder shapes while data loads.
+export function Loading({ rows = 4 }) {
+  return (
+    <div className="skeleton-page" role="status" aria-label="Loading">
+      <div className="sk sk-title" />
+      <div className="sk-grid">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="sk sk-card" />
+        ))}
+      </div>
+    </div>
+  );
 }

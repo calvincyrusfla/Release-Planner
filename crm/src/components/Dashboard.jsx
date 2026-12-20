@@ -1,3 +1,4 @@
+import { toast } from '../ui/feedback.js';
 import { useMemo } from 'react';
 import { useCollection } from '../lib/hooks.js';
 import { update } from '../lib/db.js';
@@ -8,10 +9,17 @@ import { displayName, CONTACT_TYPES } from '../lib/contacts.js';
 import { Avatar, Loading } from './common.jsx';
 import SearchBox from './SearchBox.jsx';
 
-export async function toggleNoteDone(contact, noteId) {
-  await update('contacts', contact.id, (cur) => ({
-    notes: cur.notes.map((n) => (n.id === noteId ? { ...n, done: !n.done } : n)),
+export async function setNoteDone(contactId, noteId, done) {
+  await update('contacts', contactId, (cur) => ({
+    notes: cur.notes.map((n) => (n.id === noteId ? { ...n, done } : n)),
   }));
+}
+
+export async function toggleNoteDone(contact, noteId) {
+  const note = contact.notes.find((n) => n.id === noteId);
+  const done = !note?.done;
+  await setNoteDone(contact.id, noteId, done);
+  if (done) toast('Deadline done', { undo: () => setNoteDone(contact.id, noteId, false) });
 }
 
 export default function Dashboard() {

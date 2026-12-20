@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { uid } from '../lib/contacts.js';
+import { toast } from '../ui/feedback.js';
 import { formatDate, relativeDays, todayISO, daysBetween } from '../lib/dates.js';
 
 // Notes with optional deadline dates. Controlled: notes + onChange(nextNotes).
-export default function NotesSection({ notes = [], onChange }) {
+export default function NotesSection({ notes = [], onChange, onRestore }) {
   const [text, setText] = useState('');
   const [deadline, setDeadline] = useState('');
   const [editing, setEditing] = useState(null);
@@ -20,7 +21,9 @@ export default function NotesSection({ notes = [], onChange }) {
 
   const update = (id, patch) => onChange(notes.map((n) => (n.id === id ? { ...n, ...patch } : n)));
   const del = (id) => {
-    if (window.confirm('Delete this note?')) onChange(notes.filter((n) => n.id !== id));
+    const note = notes.find((n) => n.id === id);
+    onChange(notes.filter((n) => n.id !== id));
+    toast('Note deleted', { undo: () => onRestore ? onRestore(note) : onChange(notes) });
   };
 
   const sorted = [...notes].sort((a, b) => {

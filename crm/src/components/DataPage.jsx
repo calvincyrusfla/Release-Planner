@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { exportAll, importAll, getAll, teamMode, teamSource, copyLocalToTeam, localDataSummary } from '../lib/db.js';
 import { useTeam } from '../lib/team.js';
+import { confirmDialog, toast } from '../ui/feedback.js';
 import { saveTeamConfig, clearTeamConfig, isValidSupabaseUrl } from '../lib/store/config.js';
 import { contactsToCsv } from '../lib/csv.js';
 import { contactsXlsx } from '../lib/xlsxExport.js';
@@ -53,7 +54,7 @@ export default function DataPage() {
 
   const restore = async (f) => {
     if (!f) return;
-    if (replace && !window.confirm('Replace ALL contacts, tours and media in this browser with the backup?')) return;
+    if (replace && !(await confirmDialog({ title: 'Replace everything in this browser?', body: 'All contacts, tours, photos and videos here are replaced by the backup. Download a backup of the current data first if you might need it.', confirmLabel: 'Replace everything', danger: true }))) return;
     setBusy(true);
     try {
       const data = JSON.parse(await f.text());
@@ -180,7 +181,7 @@ function TeamSection() {
   }, []);
 
   const runCopy = async () => {
-    if (!window.confirm(`Copy ${local.contacts} contacts and ${local.tours} tours from this browser into the team database? Contacts already there with the same ID are overwritten.`)) return;
+    if (!(await confirmDialog({ title: 'Copy into the team database?', body: `${local.contacts} contacts and ${local.tours} tours from this browser will be added for the whole team. Contacts already there with the same ID are overwritten.`, confirmLabel: 'Copy' }))) return;
     setCopy({ done: 0, total: 1 });
     try {
       const n = await copyLocalToTeam((done, total) => setCopy({ done, total }));
@@ -203,8 +204,8 @@ function TeamSection() {
             <button
               type="button"
               className="link-btn"
-              onClick={() => {
-                if (!window.confirm('Disconnect this browser from the team database? Nothing is deleted.')) return;
+              onClick={async () => {
+                if (!(await confirmDialog({ title: 'Disconnect this browser?', body: 'You go back to contacts saved on this device only. Nothing in the team database is deleted.', confirmLabel: 'Disconnect' }))) return;
                 clearTeamConfig();
                 team.signOut().finally(() => window.location.reload());
               }}
@@ -291,7 +292,12 @@ function Members() {
                   <button
                     type="button"
                     className="link-btn danger"
-                    onClick={() => window.confirm(`Remove ${m.email} from the team?`) && run(sb.from('team_members').delete().eq('email', m.email))}
+                    onClick={async () => {
+                      if (await confirmDialog({ title: `Remove ${m.email}?`, body: 'They lose access to the contact book straight away.', confirmLabel: 'Remove', danger: true })) {
+                        await run(sb.from('team_members').delete().eq('email', m.email));
+                        toast(`${m.email} removed from the team`);
+                      }
+                    }}
                   >
                     Remove
                   </button>

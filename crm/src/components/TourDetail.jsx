@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useCollection, useGazetteer, useRecord, navigate } from '../lib/hooks.js';
-import { update, remove } from '../lib/db.js';
+import { update, remove, put } from '../lib/db.js';
+import { toast } from '../ui/feedback.js';
 import { CONTACT_TYPES, displayName, uid } from '../lib/contacts.js';
 import { lookupPlace } from '../lib/geo.js';
 import { matchTour, sortStops } from '../lib/tour.js';
@@ -37,9 +38,10 @@ export default function TourDetail({ id }) {
   const addStops = (stops) => save((cur) => ({ stops: [...cur.stops, ...stops.map((s) => withPlace({ id: uid('s_'), endDate: '', venue: '', notes: '', ...s }))] }));
   const delStop = (stopId) => save((cur) => ({ stops: cur.stops.filter((s) => s.id !== stopId) }));
   const delTour = async () => {
-    if (!window.confirm(`Delete the tour "${tour.name}"? Your contacts are not affected.`)) return;
-    await remove('tours', tour.id);
+    const copy = tour;
     navigate('/tours');
+    await remove('tours', copy.id);
+    toast(`Deleted tour “${copy.name}”`, { undo: () => put('tours', copy) });
   };
   const toggleType = (k) => setTypes((t) => (t.includes(k) ? t.filter((x) => x !== k) : [...t, k]));
   const radius = Number(tour.radius) || 80;

@@ -354,3 +354,33 @@ a.tag:hover { border-color: var(--accent-2); }
 .narrow-field { max-width: 360px; }
 input[type="radio"] { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); flex: none; }
 .stat-value.warn { color: var(--warn); }
+
+/* feedback: toasts, modals, skeletons */
+.toaster { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 460px); pointer-events: none; }
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px;
+  background: #f3f4ef; color: #111; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font-weight: 600; animation: toast-in 0.18s ease-out;
+}
+.toast > span { flex: 1; }
+.toast-undo { background: #111; color: #f3f4ef; border: 0; border-radius: 8px; padding: 8px 14px; font: 700 0.9rem var(--font); cursor: pointer; min-height: 36px; }
+.toast-close { background: none; border: 0; color: #444; font-size: 1.3rem; cursor: pointer; width: 32px; height: 32px; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.72); display: grid; place-items: center; padding: 16px; animation: fade-in 0.15s ease-out; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+  width: min(100%, 640px); max-height: calc(100vh - 32px); overflow: auto; outline: none;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.modal > * + * { margin-top: 16px; }
+.modal-sm { width: min(100%, 440px); }
+.modal-media { width: auto; max-width: 96vw; background: transparent; border: 0; box-shadow: none; padding: 0; }
+body.modal-open { overflow: hidden; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.btn-danger-solid { background: var(--danger); border-color: var(--danger); color: #1a0b0d; }
+.skeleton-page > * + * { margin-top: 20px; }
+.sk { background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: var(--radius); }
+.sk-title { height: 36px; width: 40%; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.sk-card { height: 96px; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }

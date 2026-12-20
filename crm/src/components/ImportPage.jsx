@@ -9,6 +9,7 @@ import {
 } from '../lib/importer.js';
 import { todayISO, formatDate } from '../lib/dates.js';
 import { Chip, Loading } from './common.jsx';
+import { confirmDialog } from '../ui/feedback.js';
 
 const CORE = ['name', 'firstName', 'lastName', 'company', 'email', 'phone'];
 
@@ -115,7 +116,13 @@ export default function ImportPage() {
 
   const undo = async () => {
     const { created, updated } = run.result;
-    if (!window.confirm(`Undo this import? This deletes the ${created.length} new contacts and puts back the ${updated.length} updated ones as they were.`)) return;
+    const ok = await confirmDialog({
+      title: 'Undo this import?',
+      body: `This deletes the ${created.length} new contacts and puts the ${updated.length} updated ones back as they were.`,
+      confirmLabel: 'Undo import',
+      danger: true,
+    });
+    if (!ok) return;
     setRun({ undoing: true });
     for (const id of created) await remove('contacts', id);
     for (const c of updated) await put('contacts', c);

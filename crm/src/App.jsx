@@ -9,6 +9,7 @@ import TourList from './components/TourList.jsx';
 import TourDetail from './components/TourDetail.jsx';
 import DataPage from './components/DataPage.jsx';
 import ImportPage from './components/ImportPage.jsx';
+import { Toaster, DialogHost } from './ui/Feedback.jsx';
 
 const NAV = [
   { href: '#/', label: 'Dashboard', match: (p) => p.length === 0 },
@@ -82,6 +83,8 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Page parts={parts} query={query} />
       </main>
+      <Toaster />
+      <DialogHost />
     </>
   );
 }
