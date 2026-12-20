@@ -8,6 +8,17 @@ const isNetworkError = (err) =>
   (typeof navigator !== 'undefined' && navigator.onLine === false) ||
   /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(String(err?.message || err));
 
+// Run a network call, but give up fast when the device is offline or the call stalls,
+// so the change goes to the outbox instead of hanging.
+class Offline extends Error { constructor() { super('Failed to fetch (offline)'); } }
+function attempt(fn, ms = 12000) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.reject(new Offline());
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Offline()), ms);
+    Promise.resolve().then(fn).then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
 const cacheGet = async (key) => (await tx('cache', 'readonly', (s) => wrap(s.get(key))))?.value;
 const cacheSet = (key, value) => tx('cache', 'readwrite', (s) => wrap(s.put({ id: key, value })));
 const outboxAll = async () => (await tx('outbox', 'readonly', (s) => wrap(s.getAll()))).sort((a, b) => a.seq - b.seq);
@@ -42,7 +53,7 @@ export function withOffline(remote, notify) {
     ...remote,
     async getAll(store) {
       try {
-        const items = await remote.getAll(store);
+        const items = await attempt(() => remote.getAll(store));
         cacheSet(`all:${store}`, store === 'media' ? items : items).catch(() => {});
         return overlay(store, items);
       } catch (err) {
@@ -54,7 +65,7 @@ export function withOffline(remote, notify) {
       const queued = (await outboxAll()).filter((o) => o.store === store && o.key === id).pop();
       if (queued) return queued.op === 'remove' ? null : queued.value;
       try {
-        return await remote.get(store, id);
+        return await attempt(() => remote.get(store, id));
       } catch (err) {
         if (!isNetworkError(err)) throw err;
         const all = (await cacheGet(`all:${store}`)) || [];
@@ -62,26 +73,26 @@ export function withOffline(remote, notify) {
       }
     },
     async put(store, value) {
-      try { return await remote.put(store, value); } catch (err) {
+      try { return await attempt(() => remote.put(store, value)); } catch (err) {
         if (!isNetworkError(err)) throw err;
         await queue({ op: 'put', store, key: value.id, value });
         return value;
       }
     },
     async putMany(store, values) {
-      try { return await remote.putMany(store, values); } catch (err) {
+      try { return await attempt(() => remote.putMany(store, values), 180000); } catch (err) {
         if (!isNetworkError(err)) throw err;
         for (const v of values) await queue({ op: 'put', store, key: v.id, value: v });
       }
     },
     async remove(store, id) {
-      try { return await remote.remove(store, id); } catch (err) {
+      try { return await attempt(() => remote.remove(store, id)); } catch (err) {
         if (!isNetworkError(err)) throw err;
         await queue({ op: 'remove', store, key: id });
       }
     },
     async update(store, id, patch) {
-      try { return await remote.update(store, id, patch); } catch (err) {
+      try { return await attempt(() => remote.update(store, id, patch)); } catch (err) {
         if (!isNetworkError(err)) throw err;
         const cur = await api.get(store, id);
         if (!cur) return null;
@@ -92,14 +103,14 @@ export function withOffline(remote, notify) {
       }
     },
     async saveMediaBlob(meta, blob) {
-      try { return await remote.saveMediaBlob(meta, blob); } catch (err) {
+      try { return await attempt(() => remote.saveMediaBlob(meta, blob), 600000); } catch (err) {
         if (!isNetworkError(err)) throw err;
         await queue({ op: 'media', store: 'media', key: meta.id, value: meta, blob });
       }
     },
     async getMediaBlob(id) {
       const q = (await outboxAll()).find((o) => o.op === 'media' && o.key === id);
-      return q ? q.blob : remote.getMediaBlob(id);
+      return q ? q.blob : attempt(() => remote.getMediaBlob(id)).catch(() => null);
     },
     pendingChanges: async () => (await outboxAll()).length,
     sync,

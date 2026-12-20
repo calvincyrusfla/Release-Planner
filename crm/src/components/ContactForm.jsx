@@ -26,7 +26,10 @@ export default function ContactForm({ id, scan, section, onDone }) {
 const blankAddress = () => ({ label: '', street: '', city: '', region: '', postal: '', country: '' });
 
 // With `section` ('basics' | 'reach' | 'places'), only that part is shown, for editing in place on the profile.
-function Form({ initial, isNew, autoScan, section, onDone }) {
+function Form({ initial: liveInitial, isNew, autoScan, section, onDone }) {
+  // The version this form was opened from: the base for merging in teammates' changes on save,
+  // so it must not follow live updates.
+  const [initial] = useState(liveInitial);
   const show = (name) => !section || section === name;
   const [c, setC] = useState(() => ({ tags: [], ...initial }));
   const everyone = useCollection('contacts');

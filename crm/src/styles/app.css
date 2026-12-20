@@ -62,7 +62,6 @@ p { margin: 0; }
 .brand-name { font: 800 1.05rem var(--font); letter-spacing: -0.02em; }
 .brand-sub { color: var(--muted); font-weight: 500; font-size: 0.8rem; margin-left: 6px; letter-spacing: 0; }
 .brand-icon { width: 34px; height: 34px; border-radius: 9px; display: block; }
-.brand-sub { color: var(--accent); }
 .topbar nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .topbar nav a {
   color: var(--muted); text-decoration: none; padding: 10px 12px; border-radius: var(--radius-sm);
@@ -483,7 +482,8 @@ select.outreach { min-height: 36px; padding: 4px 8px; font-size: 0.85rem; }
 .palette-hint { margin-top: 8px !important; text-align: right; }
 .reasons { font-size: 0.78rem; color: var(--muted); font-style: italic; }
 @media (max-width: 720px) {
-  .search-btn-text, .search-btn kbd { display: none; }
+  .search-btn kbd { display: none; }
+  .search-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .search-btn { padding: 0 11px; }
   .modal.palette { margin-top: 0; }
 }
@@ -593,7 +593,7 @@ select.outreach { min-height: 36px; padding: 4px 8px; font-size: 0.85rem; }
 /* live scanner */
 .modal.scanner-modal { width: min(100%, 760px); padding: 0; overflow: hidden; background: #000; }
 .modal.scanner-modal > * + * { margin-top: 0; }
-.scanner-view { position: relative; aspect-ratio: 4 / 3; background: #000; }
+.scanner-view { position: relative; aspect-ratio: 4 / 3; background: #000; overflow: hidden; }
 .scanner-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scan-guide {
   position: absolute; left: 50%; top: 50%; width: 86%; aspect-ratio: 1.75; max-height: 80%; translate: -50% -50%;

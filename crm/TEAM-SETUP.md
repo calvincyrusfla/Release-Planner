@@ -1,6 +1,6 @@
 # Setting up the shared team database
 
-The CRM works on its own in one browser. To give the whole American Grime team one shared,
+Grime Book works on its own in one browser. To give the whole American Grime team one shared,
 live contact book, connect it to a free [Supabase](https://supabase.com) project. One person does
 this once, in about 10 minutes.
 
@@ -13,7 +13,11 @@ this once, in about 10 minutes.
 1. In the project, open **SQL Editor** → **New query**.
 2. Paste the whole of [`supabase/migrations/20261219000000_team_crm.sql`](supabase/migrations/20261219000000_team_crm.sql)
    and click **Run**.
-3. Make yourself the first admin. Run this in a new query, with your own email:
+3. In another new query, paste the whole of
+   [`supabase/migrations/20261220000000_saved_lists.sql`](supabase/migrations/20261220000000_saved_lists.sql)
+   and click **Run**. It adds the table for shared saved searches. If your team database was set up
+   before this file existed, run just this one; the first file doesn't need running again.
+4. Make yourself the first admin. Run this in a new query, with your own email:
    ```sql
    insert into public.team_members (email, role) values ('you@yourlabel.com', 'admin');
    ```
@@ -59,6 +63,12 @@ change who's on the team.
   else without reloading.
 - **Editing at the same time**: if two people add notes to the same contact at once, both notes
   are kept. If two people change the same field (say, a phone number) at once, the last save wins.
+- **No signal at the venue**: Grime Book keeps the last copy of the team's contacts on each
+  phone, so you can still look people up. Changes made offline (a new contact, a note, a tag)
+  wait on the phone, with a small "Offline · 2 changes waiting" sign at the top, and are sent
+  when the connection comes back. They are merged with teammates' changes made in the meantime,
+  so nobody's edit is lost. Install the app first (see the README) so it opens without signal.
+- **Saved searches** ("Vegas promoters") are shared with the whole team.
 - **Photos and videos** are stored in a private Supabase Storage bucket. Supabase's free plan
   limits the size of each upload and total storage; very long videos are better shared as a link
   (YouTube, Vimeo, Drive) in the contact's Links. Check supabase.com/pricing for current limits.
@@ -69,5 +79,5 @@ change who's on the team.
 
 ## For developers
 `supabase/` is a Supabase CLI project. `npx supabase start` runs the whole stack locally in
-Docker and applies the migration; put the printed API URL and publishable key in `.env.local`
+Docker and applies the migrations; put the printed API URL and publishable key in `.env.local`
 (see `.env.example`).

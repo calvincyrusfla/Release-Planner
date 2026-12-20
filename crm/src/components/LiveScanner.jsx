@@ -15,14 +15,25 @@ export default function LiveScanner({ onCapture, onClose }) {
   const [progress, setProgress] = useState(0);
   const taken = useRef(false);
 
+  const guide = useRef(null);
+  // The guide's box, in camera pixels. The video is shown with object-fit: cover,
+  // so map the on-screen box back through that crop.
   const frameRect = () => {
     const v = video.current;
     const vw = v.videoWidth;
     const vh = v.videoHeight;
-    let w = vw * 0.86;
-    let h = w / CARD_RATIO;
-    if (h > vh * 0.8) { h = vh * 0.8; w = h * CARD_RATIO; }
-    return { x: (vw - w) / 2, y: (vh - h) / 2, w, h };
+    const g = guide.current?.getBoundingClientRect();
+    const el = v.getBoundingClientRect();
+    if (!g || !el.width) {
+      const w = vw * 0.86;
+      return { x: (vw - w) / 2, y: (vh - w / CARD_RATIO) / 2, w, h: w / CARD_RATIO };
+    }
+    const scale = Math.max(el.width / vw, el.height / vh);
+    const ox = (el.width - vw * scale) / 2;
+    const oy = (el.height - vh * scale) / 2;
+    const x = Math.max(0, (g.left - el.left - ox) / scale);
+    const y = Math.max(0, (g.top - el.top - oy) / scale);
+    return { x, y, w: Math.min(vw - x, g.width / scale), h: Math.min(vh - y, g.height / scale) };
   };
 
   const capture = () => {
@@ -88,7 +99,7 @@ export default function LiveScanner({ onCapture, onClose }) {
       <div className="scanner-view">
         <video ref={video} playsInline muted aria-hidden="true" />
         {status === 'live' && (
-          <div className="scan-guide" style={{ '--p': progress }} aria-hidden="true">
+          <div ref={guide} className="scan-guide" style={{ '--p': progress }} aria-hidden="true">
             <span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" />
           </div>
         )}

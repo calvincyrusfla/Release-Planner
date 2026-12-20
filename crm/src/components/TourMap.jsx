@@ -47,7 +47,7 @@ export default function TourMap({ stops, matches, radius, offRoute = [] }) {
 
   return (
     <figure className="tour-map">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Map of ${located.length} stops and ${dots.size} nearby contacts`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Map of ${located.length} stops and ${dots.size} nearby contacts`}>
         <rect width={W} height={H} className="map-sea" />
         <path d={path(geoGraticule10())} className="map-grid" />
         {geo && <path d={path(geo.land)} className="map-land" />}

@@ -85,6 +85,7 @@ export default function TourDetail({ id }) {
       <a href="#/tours" className="small">← Tours</a>
       <div className="page-head">
         <div className="grow">
+          <h1 className="sr-only">{tour.name}</h1>
           <label className="sr-only" htmlFor="tour-name">Tour name</label>
           <input id="tour-name" className="title-input" defaultValue={tour.name} onBlur={(e) => save({ name: e.target.value.trim() || 'Untitled tour' })} />
           <label className="field inline-field">
