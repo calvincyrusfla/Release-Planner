@@ -68,3 +68,17 @@ describe('tags', () => {
     ]);
   });
 });
+
+import { matchReasons } from './search.js';
+describe('matchReasons', () => {
+  const c = { name: 'Rico', tags: ['hip-hop'], addresses: [{ city: 'Las Vegas', region: 'NV', placeLabel: 'Las Vegas, NV' }] };
+  it('explains a state match', () => {
+    expect(matchReasons(c, 'nevada')).toEqual(['Location: Nevada']);
+  });
+  it('explains a tag match', () => {
+    expect(matchReasons(c, 'hip hop')).toEqual(['Tag: #hip-hop']);
+  });
+  it('says nothing when the name matched', () => {
+    expect(matchReasons(c, 'rico')).toEqual([]);
+  });
+});

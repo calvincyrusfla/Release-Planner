@@ -162,3 +162,40 @@ export function addTag(tags, tag) {
   if (!t || (tags || []).some((x) => tagKey(x) === tagKey(t))) return tags || [];
   return [...(tags || []), t];
 }
+
+// Why a contact matched, e.g. ["Location: Nevada"], so results never look random.
+const REASON_FIELDS = [
+  ['Company', (c) => [c.company]],
+  ['Role', (c) => [c.title]],
+  ['Tag', (c) => (c.tags || []).map((t) => `#${t}`)],
+  ['Type', (c) => c.types || []],
+  ['Location', (c) => (c.addresses || []).flatMap(locationTerms)],
+  ['Email', (c) => (c.emails || []).map((e) => e.value)],
+  ['Phone', (c) => (c.phones || []).map((p) => p.value)],
+  ['Social', (c) => (c.socials || []).map((s) => s.value)],
+  ['Link', (c) => (c.links || []).flatMap((l) => [l.label, l.url])],
+  ['Note', (c) => (c.notes || []).map((n) => n.text)],
+];
+
+export function matchReasons(c, query, max = 2) {
+  const q = norm(query);
+  if (!q) return [];
+  const words = q.split(' ');
+  const qc = q.replace(/ /g, '');
+  const hits = (v) => {
+    const n = norm(v);
+    const nc = n.replace(/ /g, '');
+    return nc.includes(qc) || words.some((w) => w.length > 1 && (` ${n} `.includes(w) || nc.includes(w)));
+  };
+  if (hits(c.name) && compact(c.name).includes(qc)) return [];
+  const out = [];
+  for (const [label, get] of REASON_FIELDS) {
+    const v = get(c).filter(Boolean).find(hits);
+    if (v) {
+      const text = String(v);
+      out.push(`${label}: ${text.length > 48 ? `${text.slice(0, 45)}…` : text}`);
+      if (out.length >= max) break;
+    }
+  }
+  return out;
+}

@@ -418,7 +418,7 @@ function locate(a, index, warnings) {
 }
 
 // ---------- duplicates ----------
-function identityKeys(c) {
+export function identityKeys(c) {
   const keys = [];
   for (const e of c.emails || []) keys.push(`e:${e.value.toLowerCase()}`);
   for (const p of c.phones || []) {

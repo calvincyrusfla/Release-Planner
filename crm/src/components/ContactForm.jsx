@@ -11,6 +11,8 @@ import NotesSection from './NotesSection.jsx';
 import TagInput from './TagInput.jsx';
 import { allTags } from '../lib/search.js';
 import MediaSection from './MediaSection.jsx';
+import { buildIdentityIndex, findExisting } from '../lib/importer.js';
+import { displayName } from '../lib/contacts.js';
 
 export default function ContactForm({ id, scan }) {
   const existing = useRecord('contacts', id || '__none__');
@@ -25,6 +27,8 @@ function Form({ initial, isNew, autoScan }) {
   const [c, setC] = useState(() => ({ tags: [], ...initial }));
   const everyone = useCollection('contacts');
   const tagSuggestions = useMemo(() => (everyone ? allTags(everyone) : []), [everyone]);
+  const identity = useMemo(() => (everyone ? buildIdentityIndex(everyone.filter((x) => x.id !== initial.id)) : null), [everyone, initial.id]);
+  const dupe = isNew && identity ? findExisting({ ...c, emails: c.emails.filter((e) => e.value), phones: c.phones.filter((p) => p.value) }, identity) : null;
   const [error, setError] = useState('');
   const { index } = useGazetteer();
   const newMedia = useRef([]); // uploaded during this edit, removed on cancel
@@ -123,6 +127,11 @@ function Form({ initial, isNew, autoScan }) {
             <input value={c.title} onChange={(e) => set({ title: e.target.value })} autoComplete="off" />
           </label>
         </div>
+        {dupe && (
+          <p className="alert warn small" role="status">
+            This looks like <a href={`#/contacts/${dupe.id}`}>{displayName(dupe)}</a>, who is already saved. Open them instead, or carry on if it's a different person.
+          </p>
+        )}
         <fieldset className="chips-field">
           <legend>Type</legend>
           <div className="chips">
