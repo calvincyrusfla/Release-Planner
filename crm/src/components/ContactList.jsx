@@ -37,7 +37,8 @@ export default function ContactList() {
     <div className="stack-lg">
       <div className="page-head">
         <h1>Contacts <span className="count">{contacts.length}</span></h1>
-        <div className="row">
+        <div className="row wrap">
+          <a className="btn" href="#/contacts/import">Import spreadsheet</a>
           <a className="btn" href="#/contacts/new?scan=1">Scan a card</a>
           <a className="btn btn-primary" href="#/contacts/new">Add contact</a>
         </div>
@@ -95,8 +96,9 @@ export default function ContactList() {
           {contacts.length === 0 ? (
             <>
               <h2>No contacts yet</h2>
-              <p className="muted">Add artists, promoters, venues and home stays by hand, or snap a business card.</p>
-              <div className="row center">
+              <p className="muted">Add artists, promoters, venues and home stays by hand, snap a business card, or import a spreadsheet.</p>
+              <div className="row center wrap">
+                <a className="btn" href="#/contacts/import">Import spreadsheet</a>
                 <a className="btn" href="#/contacts/new?scan=1">Scan a card</a>
                 <a className="btn btn-primary" href="#/contacts/new">Add contact</a>
               </div>

@@ -15,6 +15,14 @@ no account, no server, no API key.
 - **Business-card scan**: take a photo of a card (or pick one) and the app reads it on the device
   (Tesseract OCR) and fills in name, company, title, phone, email, website, socials and address.
   The card photo is kept on the profile. Always check the fields before saving.
+- **Spreadsheet import** (Contacts → Import spreadsheet): bring in an Excel (.xlsx) or CSV list.
+  The app picks the right sheet, finds the header row, guesses what each column is (“Cell”,
+  “IG”, “Market”, “Follow-up date”…), lets you correct it, and shows a row-by-row preview before
+  anything is saved. Rows that match an existing contact (same email, phone, or name + company)
+  add their new details to it instead of creating a duplicate; nothing is overwritten. Every
+  import is tagged (e.g. `#imported 2026-12-20`) and can be undone in one click. There's a
+  ready-made Excel template, and Team & backup → *Export to Excel* produces a file in the same
+  shape. Old `.xls` and Numbers files need saving as .xlsx or CSV first.
 - **Notes with deadlines**: any note can carry a deadline date (e.g. a release due 2027-01-05).
   Tick it off when done.
 - **Dashboard**: overdue, next 7 days, next 30 days and later deadlines; upcoming tour dates; totals.

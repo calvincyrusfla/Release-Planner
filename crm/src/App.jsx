@@ -8,6 +8,7 @@ import ContactForm from './components/ContactForm.jsx';
 import TourList from './components/TourList.jsx';
 import TourDetail from './components/TourDetail.jsx';
 import DataPage from './components/DataPage.jsx';
+import ImportPage from './components/ImportPage.jsx';
 
 const NAV = [
   { href: '#/', label: 'Dashboard', match: (p) => p.length === 0 },
@@ -21,6 +22,7 @@ function Page({ parts, query }) {
   if (!a) return <Dashboard />;
   if (a === 'contacts') {
     if (!b) return <ContactList />;
+    if (b === 'import') return <ImportPage />;
     if (b === 'new') return <ContactForm scan={query.get('scan') === '1'} key={`new-${query.get('scan')}`} />;
     if (c === 'edit') return <ContactForm id={b} key={`edit-${b}`} />;
     return <ContactView id={b} key={b} />;

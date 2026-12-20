@@ -5,7 +5,7 @@ function cell(v) {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export function contactsToCsv(contacts) {
+export function contactsToRows(contacts) {
   const header = ['Name', 'Company', 'Title', 'Types', 'Tags', 'Phones', 'Emails', 'Socials', 'Links', 'Addresses', 'Open deadlines'];
   const rows = contacts.map((c) => [
     displayName(c),
@@ -20,5 +20,9 @@ export function contactsToCsv(contacts) {
     (c.addresses || []).map((a) => [a.street, a.city, a.region, a.postal, a.country].filter(Boolean).join(', ')).join(' | '),
     (c.notes || []).filter((n) => n.deadline && !n.done).map((n) => `${n.deadline}: ${n.text}`).join(' | '),
   ]);
-  return [header, ...rows].map((r) => r.map(cell).join(',')).join('\n');
+  return [header, ...rows].map((r) => r.map((v) => v ?? ''));
+}
+
+export function contactsToCsv(contacts) {
+  return contactsToRows(contacts).map((r) => r.map(cell).join(',')).join('\n');
 }

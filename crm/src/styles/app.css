@@ -330,3 +330,27 @@ a.tag:hover { border-color: var(--accent-2); }
 .member-list li:first-child { border-top: 0; }
 .mode-badge { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 4px; background: var(--accent); color: var(--on-accent); }
 .mode-badge.local { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-strong); }
+
+/* import */
+.dropzone {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 28px 16px; border: 2px dashed var(--border-strong); border-radius: var(--radius);
+}
+.dropzone.over { border-color: var(--accent); background: rgba(198, 244, 50, 0.06); }
+.map-table, .preview-table { width: 100%; border-collapse: collapse; }
+.map-table th, .map-table td, .preview-table th, .preview-table td { text-align: left; padding: 8px; border-top: 1px solid var(--border); vertical-align: top; }
+.map-table thead th, .preview-table thead th { font-size: 0.8rem; color: var(--muted); font-weight: 600; border-top: 0; }
+.map-table tbody th { font-weight: 700; white-space: nowrap; }
+.map-table select { width: 100%; max-width: 260px; }
+.map-table .samples { color: var(--muted); font-size: 0.875rem; max-width: 360px; overflow-wrap: anywhere; }
+.map-table tr.ignored th, .map-table tr.ignored .samples { opacity: 0.5; }
+.preview-table { min-width: 760px; }
+.preview-table tr.row-skip { opacity: 0.6; }
+.radio-list { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.act { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; }
+.act-create { background: var(--accent); color: var(--on-accent); }
+.act-update { background: #7dd3fc; color: var(--on-accent); }
+.act-skip { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+.narrow-field { max-width: 360px; }
+input[type="radio"] { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); flex: none; }
+.stat-value.warn { color: var(--warn); }

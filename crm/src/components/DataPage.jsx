@@ -3,6 +3,7 @@ import { exportAll, importAll, getAll, teamMode, teamSource, copyLocalToTeam, lo
 import { useTeam } from '../lib/team.js';
 import { saveTeamConfig, clearTeamConfig, isValidSupabaseUrl } from '../lib/store/config.js';
 import { contactsToCsv } from '../lib/csv.js';
+import { contactsXlsx } from '../lib/xlsxExport.js';
 import { formatBytes } from '../lib/images.js';
 import { todayISO } from '../lib/dates.js';
 
@@ -45,6 +46,11 @@ export default function DataPage() {
     download(`american-grime-contacts-${todayISO()}.csv`, contactsToCsv(contacts), 'text/csv');
   };
 
+  const xlsx = async () => {
+    const contacts = await getAll('contacts');
+    download(`american-grime-contacts-${todayISO()}.xlsx`, await contactsXlsx(contacts));
+  };
+
   const restore = async (f) => {
     if (!f) return;
     if (replace && !window.confirm('Replace ALL contacts, tours and media in this browser with the backup?')) return;
@@ -76,11 +82,13 @@ export default function DataPage() {
         <h2>Download</h2>
         <div className="row wrap">
           <button type="button" className="btn btn-primary" onClick={backup} disabled={busy}>Download full backup (.json)</button>
-          <button type="button" className="btn" onClick={csv}>Export contacts to spreadsheet (.csv)</button>
+          <button type="button" className="btn" onClick={xlsx}>Export contacts to Excel (.xlsx)</button>
+          <button type="button" className="btn" onClick={csv}>Export to CSV</button>
         </div>
         <p className="small muted">
-          The full backup includes photos and videos{teamMode ? ' from the team database' : ''}. The CSV has contact
-          details, tags and open deadlines only.
+          The full backup includes photos and videos{teamMode ? ' from the team database' : ''}. The Excel and CSV
+          exports have contact details, tags and open deadlines only, and can be imported again from Contacts → Import
+          spreadsheet.
         </p>
       </section>
 

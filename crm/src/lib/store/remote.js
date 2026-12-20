@@ -77,6 +77,13 @@ export function createRemoteBackend({ url, key }, notify) {
       return value;
     },
 
+    async putMany(store, values) {
+      for (let i = 0; i < values.length; i += 200) {
+        check(await sb.from(store).upsert(values.slice(i, i + 200).map((v) => ({ id: v.id, data: v }))));
+      }
+      notify(store);
+    },
+
     async remove(store, id) {
       if (store === 'media') {
         await sb.storage.from('media').remove([id]);

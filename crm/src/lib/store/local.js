@@ -53,6 +53,12 @@ export function createLocalBackend(notify) {
     getAll,
     get,
     put,
+    async putMany(store, values) {
+      await tx(store, 'readwrite', async (s) => {
+        for (const v of values) s.put(v);
+      });
+      notify(store);
+    },
     async remove(store, id) {
       await tx(store, 'readwrite', (s) => wrap(s.delete(id)));
       notify(store);

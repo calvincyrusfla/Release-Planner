@@ -43,6 +43,7 @@ export const getAll = (store) => getBackend().getAll(store);
 export const get = (store, id) => getBackend().get(store, id);
 export const put = (store, value) => getBackend().put(store, value);
 export const remove = (store, id) => getBackend().remove(store, id);
+export const putMany = (store, values) => getBackend().putMany(store, values);
 export const update = (store, id, patch) => getBackend().update(store, id, patch);
 export const clearAll = () => getBackend().clearAll();
 
