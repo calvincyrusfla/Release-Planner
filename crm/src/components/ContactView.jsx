@@ -164,6 +164,7 @@ export default function ContactView({ id }) {
                       ) : (
                         <span className="warn">City not recognised, so Tour Builder can't find this contact</span>
                       )}
+                      {typeof a.lat === 'number' && <>{' · '}<a href={`#/map?contact=${encodeURIComponent(c.id)}`}>Show on map</a></>}
                       {' · '}
                       <a href={mapUrl(a)} target="_blank" rel="noreferrer">Open in Maps</a>
                     </div>

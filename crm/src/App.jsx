@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRoute } from './lib/hooks.js';
 import { useTeam } from './lib/team.js';
 import Dashboard from './components/Dashboard.jsx';
@@ -16,10 +16,15 @@ import QuickCapture from './components/QuickCapture.jsx';
 import TabBar from './components/TabBar.jsx';
 import SyncStatus from './components/SyncStatus.jsx';
 import CommandPalette, { openPalette } from './components/CommandPalette.jsx';
+import { Loading } from './components/common.jsx';
+
+// The map library is large, so it only loads when the Map tab is opened.
+const MapPage = lazy(() => import('./components/MapPage.jsx'));
 
 const NAV = [
   { href: '#/', label: 'Today', match: (p) => p.length === 0 },
   { href: '#/contacts', label: 'Contacts', match: (p) => p[0] === 'contacts' },
+  { href: '#/map', label: 'Map', match: (p) => p[0] === 'map' },
   { href: '#/tours', label: 'Tours', match: (p) => p[0] === 'tours' },
   { href: '#/data', label: 'Team & backup', match: (p) => p[0] === 'data' },
 ];
@@ -39,6 +44,7 @@ function Page({ parts, query }) {
   }
   if (a === 'tours') return b ? <TourDetail id={b} key={b} /> : <TourList />;
   if (a === 'data') return <DataPage />;
+  if (a === 'map') return <Suspense fallback={<Loading rows={2} />}><MapPage /></Suspense>;
   return (
     <div className="empty">
       <h1>Page not found</h1>
@@ -51,6 +57,16 @@ export default function App() {
   const { parts, query } = useRoute();
   const team = useTeam();
   const [error, setError] = useState(null);
+  const topbar = useRef(null);
+
+  // Full-height pages (the map) size themselves below the top bar.
+  useLayoutEffect(() => {
+    const el = topbar.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--topbar-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Any failed save (offline, upload too big, permissions) shows up here instead of failing silently.
   useEffect(() => {
@@ -64,7 +80,7 @@ export default function App() {
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
         Skip to content
       </a>
-      <header className="topbar">
+      <header className="topbar" ref={topbar}>
         <Brand />
         <nav aria-label="Main">
           {NAV.map((n) => (
@@ -78,6 +94,9 @@ export default function App() {
           <span className="search-btn-text">Search</span>
           <kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
+        <a className="topbar-more" href="#/data" aria-label="Team & backup" title="Team & backup" aria-current={parts[0] === 'data' ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
+        </a>
         {team && (
           <div className="whoami small">
             <SyncStatus />
@@ -92,7 +111,7 @@ export default function App() {
           <button type="button" className="link-btn" onClick={() => setError(null)}>Dismiss</button>
         </div>
       )}
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className={parts[0] === 'map' ? 'is-full' : undefined}>
         <Page parts={parts} query={query} />
       </main>
       <TabBar parts={parts} />

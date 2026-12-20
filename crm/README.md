@@ -19,6 +19,9 @@ on is in one person's head. Grime Book fixes that.
 - **Route tours around the people you know.** Add cities and dates and Grime Book shows every
   promoter, venue and home stay within 80 miles, the free nights between shows, and contacts on
   the drive who could fill them. Mark each one *contacted*, *confirmed* or *passed*.
+- **See everyone on a map.** The **Map** tab puts every contact on a street map, coloured by
+  type. Zoom into a state, city or region and the list beside it shows exactly who's there. Type
+  "Nevada" or "vegas" to jump straight to it.
 - **Find anyone in a second.** Ctrl/⌘ K from anywhere. "vegas", "nevada" and "las vegas" all
   find the Las Vegas promoter; "hip hop" and "hip-hop" are the same tag. It tells you why each
   person matched.
@@ -59,6 +62,12 @@ without signal, and the Scan button sits in the middle of the tab bar.
 - **Contacts list**: cards or a table. In the table, tick contacts to tag them, add a type,
   export them to Excel, merge two, or delete them (with Undo). **Possible duplicates** finds
   contacts with the same email, phone or name, and merges them without losing anything.
+- **Map**: every contact with a location, as pins coloured by type that group into numbered
+  circles when zoomed out (tap one to zoom in). The list on the right (a pull-up sheet on phones)
+  always matches what's on screen. Filter by type or tag, jump to a state or city, and tap a pin
+  for the profile or directions. Open it from a profile (**Show on map**), a tour (**View on
+  map**) or the contacts list (**Map** keeps your filters). Links like `#/map?type=promoter&place=texas`
+  can be shared. If the street map can't load, the pins stay on a plain outline map.
 - **Tours**: add stops one at a time or paste a list (`2027-03-01 Austin, TX`). You get a map
   with the route, the radius round each stop and contacts coloured by type; **Where can we add
   shows?** with free days and contacts on the drive; and per-stop outreach status with **Copy
@@ -92,7 +101,8 @@ Cities are matched against a built-in list of ~38,000 places from [GeoNames](htt
 Distances are straight-line ("as the crow flies") from city centre to city centre, so a contact
 in a small town not on the list should be given the nearest listed town. Map outlines come from
 [Natural Earth](https://www.naturalearthdata.com/) via the `world-atlas` and `us-atlas` packages
-(public domain).
+(public domain). The Map tab's street map is [OpenFreeMap](https://openfreemap.org/) (free, no
+key) with © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors data.
 
 ## Commands
 ```bash

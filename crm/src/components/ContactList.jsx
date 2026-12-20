@@ -111,6 +111,7 @@ export default function ContactList() {
           <button type="button" aria-pressed={view === 'cards'} onClick={() => setView('cards')}>Cards</button>
           <button type="button" aria-pressed={view === 'table'} onClick={() => setView('table')}>Table</button>
         </div>
+        <a className="btn btn-sm" href={`#/map${mapQuery(types, tag)}`}>Map</a>
       </div>
       <div className="chips" role="group" aria-label="Filter by type">
         {CONTACT_TYPES.map((t) => (
@@ -222,6 +223,14 @@ export default function ContactList() {
       )}
     </div>
   );
+}
+
+function mapQuery(types, tag) {
+  const q = new URLSearchParams();
+  if (types.length) q.set('type', types.join(','));
+  if (tag) q.set('tag', tag);
+  const s = q.toString();
+  return s ? `?${s}` : '';
 }
 
 function NameList({ onSave, onCancel, q, tag, types }) {

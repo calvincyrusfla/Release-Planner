@@ -93,6 +93,7 @@ export default function TourDetail({ id }) {
             <input defaultValue={tour.artist} onBlur={(e) => save({ artist: e.target.value })} placeholder="Who's touring" />
           </label>
         </div>
+        {tour.stops.some((s) => typeof s.lat === 'number') && <a className="btn" href={`#/map?tour=${encodeURIComponent(tour.id)}`}>View on map</a>}
         <button type="button" className="btn btn-danger" onClick={delTour}>Delete tour</button>
       </div>
       {gazError && <p className="alert danger">The city list failed to load, so distances can't be worked out. Reload the page.</p>}
