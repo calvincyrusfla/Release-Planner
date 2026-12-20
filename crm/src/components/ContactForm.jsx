@@ -11,6 +11,8 @@ import NotesSection from './NotesSection.jsx';
 import TagInput from './TagInput.jsx';
 import { allTags } from '../lib/search.js';
 import MediaSection from './MediaSection.jsx';
+import LiveScanner from './LiveScanner.jsx';
+import { haptic } from '../ui/haptics.js';
 import { buildIdentityIndex, findExisting } from '../lib/importer.js';
 import { displayName } from '../lib/contacts.js';
 
@@ -82,6 +84,7 @@ function Form({ initial, isNew, autoScan, section, onDone }) {
         media: mergeById(initial.media, clean.media, cur.media),
       }));
     }
+    haptic();
     if (onDone) onDone();
     else navigate(`/contacts/${clean.id}`);
   };
@@ -346,6 +349,8 @@ function CardScanner({ onResult, autoOpen }) {
   const input = useRef(null);
   const button = useRef(null);
   const [state, setState] = useState({ status: 'idle', progress: 0, text: '' });
+  const [camera, setCamera] = useState(false);
+  const hasCamera = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
   // Browsers only open the camera from a real tap, so just put focus on the button.
   useEffect(() => {
@@ -382,9 +387,17 @@ function CardScanner({ onResult, autoOpen }) {
             them before saving.
           </p>
         </div>
-        <button ref={button} type="button" className="btn btn-primary" onClick={() => input.current?.click()} disabled={state.status === 'working'}>
-          {state.status === 'working' ? 'Scanning…' : state.status === 'done' ? 'Scan another' : 'Take or choose photo'}
-        </button>
+        <div className="row wrap">
+          {hasCamera && (
+            <button ref={button} type="button" className="btn btn-primary" onClick={() => setCamera(true)} disabled={state.status === 'working'}>
+              {state.status === 'working' ? 'Scanning…' : state.status === 'done' ? 'Scan another' : 'Scan with camera'}
+            </button>
+          )}
+          <button ref={hasCamera ? undefined : button} type="button" className={hasCamera ? 'btn' : 'btn btn-primary'} onClick={() => input.current?.click()} disabled={state.status === 'working'}>
+            {hasCamera ? 'Choose photo' : state.status === 'working' ? 'Scanning…' : 'Take or choose photo'}
+          </button>
+        </div>
+        {camera && <LiveScanner onCapture={(f) => { setCamera(false); run(f); }} onClose={() => setCamera(false)} />}
         <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={(e) => run(e.target.files[0])} />
       </div>
       {state.status === 'working' && (

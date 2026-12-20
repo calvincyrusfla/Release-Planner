@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TeamContext } from '../lib/team.js';
+import { Brand } from './common.jsx';
 
 // Team mode: sign in, then check the email is on the team list before showing the app.
 export default function TeamGate({ backend, children }) {
@@ -80,10 +81,7 @@ export default function TeamGate({ backend, children }) {
 function Gate({ children }) {
   return (
     <main className="gate">
-      <div className="brand gate-brand">
-        <span className="brand-mark" aria-hidden="true">AG</span>
-        <span className="brand-name">American Grime <span className="brand-sub">CRM</span></span>
-      </div>
+      <Brand className="brand gate-brand" href={null} />
       <div className="panel stack-lg">{children}</div>
     </main>
   );

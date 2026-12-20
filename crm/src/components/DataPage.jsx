@@ -35,7 +35,7 @@ export default function DataPage() {
     setBusy(true);
     try {
       const data = await exportAll();
-      download(`american-grime-crm-${todayISO()}.json`, JSON.stringify(data), 'application/json');
+      download(`grime-book-backup-${todayISO()}.json`, JSON.stringify(data), 'application/json');
       setMsg({ ok: true, text: `Backup saved: ${data.contacts.length} contacts, ${data.tours.length} tours, ${data.media.length} files.` });
     } finally {
       setBusy(false);
@@ -44,12 +44,12 @@ export default function DataPage() {
 
   const csv = async () => {
     const contacts = await getAll('contacts');
-    download(`american-grime-contacts-${todayISO()}.csv`, contactsToCsv(contacts), 'text/csv');
+    download(`grime-book-contacts-${todayISO()}.csv`, contactsToCsv(contacts), 'text/csv');
   };
 
   const xlsx = async () => {
     const contacts = await getAll('contacts');
-    download(`american-grime-contacts-${todayISO()}.xlsx`, await contactsXlsx(contacts));
+    download(`grime-book-contacts-${todayISO()}.xlsx`, await contactsXlsx(contacts));
   };
 
   const restore = async (f) => {
@@ -78,6 +78,7 @@ export default function DataPage() {
       <h1>Team &amp; backup</h1>
       {msg && <p className={`alert ${msg.ok ? 'ok' : 'danger'}`} role="status">{msg.text}</p>}
       {teamMode ? <TeamSection /> : <ConnectSection />}
+      <DisplaySection />
 
       <section className="panel stack">
         <h2>Download</h2>
@@ -336,6 +337,26 @@ function Members() {
       ) : (
         <p className="small muted">Ask an admin to add or remove people.</p>
       )}
+    </section>
+  );
+}
+
+function DisplaySection() {
+  const [high, setHigh] = useState(() => document.documentElement.dataset.contrast === 'high');
+  const toggle = () => {
+    const next = !high;
+    setHigh(next);
+    if (next) document.documentElement.dataset.contrast = 'high';
+    else delete document.documentElement.dataset.contrast;
+    localStorage.setItem('gb-contrast', next ? 'high' : '');
+  };
+  return (
+    <section className="panel stack" aria-labelledby="display-h">
+      <h2 id="display-h">Display</h2>
+      <label className="inline switch">
+        <input type="checkbox" role="switch" checked={high} onChange={toggle} />
+        High contrast for dark rooms: brighter text, bolder outlines, bigger buttons
+      </label>
     </section>
   );
 }

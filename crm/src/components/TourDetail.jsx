@@ -70,6 +70,15 @@ export default function TourDetail({ id }) {
   const gaps = offDays(tour.stops);
   const along = gaps.flatMap((g) => routeSuggestions(g.after, g.before, contacts, { radiusMiles: radius, types }).map((x) => ({ ...x, gap: g })));
   const booked = isFullyBooked(tour.stops);
+  const hasStops = tour.stops.length > 0;
+  const stopsSection = (
+      <section className="panel" aria-labelledby="stops-h">
+        <h2 id="stops-h">Cities &amp; dates</h2>
+        <StopTable stops={sortStops(tour.stops)} index={index} onSave={saveStop} onDelete={delStop} />
+        <AddStop index={index} onAdd={(s) => addStops([s])} />
+        <BulkAdd onAdd={addStops} />
+      </section>
+  );
 
   return (
     <div className="stack-lg">
@@ -87,12 +96,7 @@ export default function TourDetail({ id }) {
       </div>
       {gazError && <p className="alert danger">The city list failed to load, so distances can't be worked out. Reload the page.</p>}
 
-      <section className="panel" aria-labelledby="stops-h">
-        <h2 id="stops-h">Cities &amp; dates</h2>
-        <StopTable stops={sortStops(tour.stops)} index={index} onSave={saveStop} onDelete={delStop} />
-        <AddStop index={index} onAdd={(s) => addStops([s])} />
-        <BulkAdd onAdd={addStops} />
-      </section>
+      {!hasStops && stopsSection}
 
       {tour.stops.some((s) => typeof s.lat === 'number') && (
         <Suspense fallback={<div className="sk" style={{ aspectRatio: '800 / 460' }} />}>
@@ -101,10 +105,11 @@ export default function TourDetail({ id }) {
       )}
 
       {booked ? (
-        <p className="panel booked" role="status"><strong>Every night's booked.</strong> No free days between the first and last show.</p>
+        <p className="panel booked" role="status"><strong>Every night's booked.</strong> No free days between the first and last show. Nice work.</p>
       ) : gaps.length > 0 && (
         <section className="panel" aria-labelledby="gaps-h">
-          <h2 id="gaps-h">Free days you could fill</h2>
+          <h2 id="gaps-h">Where can we add shows?</h2>
+          <p className="small muted">Free days between shows, and contacts on the drive who could fill them.</p>
           <ul className="gap-list">
             {gaps.map((g) => {
               const near = along.filter((x) => x.gap === g);
@@ -219,6 +224,8 @@ export default function TourDetail({ id }) {
           })}
         </ol>
       </section>
+
+      {hasStops && stopsSection}
 
       <section className="panel">
         <label className="field">

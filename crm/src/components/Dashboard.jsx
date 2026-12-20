@@ -1,5 +1,6 @@
 import { toast } from '../ui/feedback.js';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { haptic } from '../ui/haptics.js';
 import { todayBrief, greeting } from '../lib/brief.js';
 import { calendarEvents, buildIcs } from '../lib/ics.js';
 import { download } from '../lib/download.js';
@@ -14,6 +15,7 @@ import { upcomingStops } from '../lib/tour.js';
 import { displayName, CONTACT_TYPES } from '../lib/contacts.js';
 import { Avatar, Loading } from './common.jsx';
 import SearchBox from './SearchBox.jsx';
+import Welcome from './Welcome.jsx';
 
 export async function setNoteDone(contactId, noteId, done) {
   await update('contacts', contactId, (cur) => ({
@@ -37,13 +39,20 @@ export async function snoozeNote(contact, note, choice, today) {
 }
 
 function DeadlineItem({ contact, note, date, today }) {
+  const [leaving, setLeaving] = useState(false);
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   return (
-    <li className="deadline">
+    <li className={`deadline ${leaving ? 'leaving' : ''}`}>
       <input
         type="checkbox"
         aria-label={`Mark "${note.text || 'deadline'}" done`}
-        checked={!!note.done}
-        onChange={() => toggleNoteDone(contact, note.id)}
+        checked={leaving || !!note.done}
+        onChange={() => {
+          haptic();
+          if (reduce) return toggleNoteDone(contact, note.id);
+          setLeaving(true);
+          setTimeout(() => toggleNoteDone(contact, note.id), 260);
+        }}
       />
       <div className="deadline-body">
         <div className="deadline-date">
@@ -68,6 +77,7 @@ export default function Dashboard() {
   const tours = useCollection('tours');
   const lists = useCollection('lists');
   const today = todayISO();
+  const [welcomed, setWelcomed] = useState(() => localStorage.getItem('gb-welcomed') === '1');
 
   const groups = useMemo(
     () => (contacts ? groupDeadlines(collectDeadlines(contacts), today) : null),
@@ -76,6 +86,9 @@ export default function Dashboard() {
   const brief = useMemo(() => (contacts && tours ? todayBrief(contacts, tours, today) : null), [contacts, tours, today]);
 
   if (!contacts || !tours) return <Loading />;
+  if (!welcomed && contacts.length === 0 && tours.length === 0) {
+    return <Welcome onDismiss={() => { localStorage.setItem('gb-welcomed', '1'); setWelcomed(true); }} />;
+  }
 
   const counts = Object.fromEntries(CONTACT_TYPES.map((t) => [t.key, 0]));
   for (const c of contacts) for (const t of c.types || []) counts[t] = (counts[t] || 0) + 1;

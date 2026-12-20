@@ -29,7 +29,7 @@ export default function TourList() {
     <div className="stack-lg">
       <div className="page-head">
         <div>
-          <h1>Tour Builder</h1>
+          <h1>Tours</h1>
           <p className="muted">
             Add a tour's cities and dates, then find promoters, venues and home stays in your contacts within 80
             miles of each stop.

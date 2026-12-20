@@ -10,6 +10,7 @@ import TourDetail from './components/TourDetail.jsx';
 import DataPage from './components/DataPage.jsx';
 import ImportPage from './components/ImportPage.jsx';
 import { Toaster, DialogHost } from './ui/Feedback.jsx';
+import { Brand } from './components/common.jsx';
 import MergePage from './components/MergePage.jsx';
 import QuickCapture from './components/QuickCapture.jsx';
 import TabBar from './components/TabBar.jsx';
@@ -17,9 +18,9 @@ import SyncStatus from './components/SyncStatus.jsx';
 import CommandPalette, { openPalette } from './components/CommandPalette.jsx';
 
 const NAV = [
-  { href: '#/', label: 'Dashboard', match: (p) => p.length === 0 },
+  { href: '#/', label: 'Today', match: (p) => p.length === 0 },
   { href: '#/contacts', label: 'Contacts', match: (p) => p[0] === 'contacts' },
-  { href: '#/tours', label: 'Tour Builder', match: (p) => p[0] === 'tours' },
+  { href: '#/tours', label: 'Tours', match: (p) => p[0] === 'tours' },
   { href: '#/data', label: 'Team & backup', match: (p) => p[0] === 'data' },
 ];
 
@@ -64,10 +65,7 @@ export default function App() {
         Skip to content
       </a>
       <header className="topbar">
-        <a className="brand" href="#/">
-          <span className="brand-mark" aria-hidden="true">AG</span>
-          <span className="brand-name">American Grime <span className="brand-sub">CRM</span></span>
-        </a>
+        <Brand />
         <nav aria-label="Main">
           {NAV.map((n) => (
             <a key={n.href} href={n.href} aria-current={n.match(parts) ? 'page' : undefined}>

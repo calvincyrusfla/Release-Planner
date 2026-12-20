@@ -1,4 +1,7 @@
+import { lazy, Suspense, useState } from 'react';
 import { handOffPhoto } from '../lib/handoff.js';
+
+const LiveScanner = lazy(() => import('./LiveScanner.jsx'));
 import { navigate } from '../lib/hooks.js';
 
 const Icon = ({ d }) => (
@@ -14,6 +17,12 @@ const CAMERA = 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-
 
 // Phone-only bottom navigation. The centre button opens the camera straight away.
 export default function TabBar({ parts }) {
+  const [scanning, setScanning] = useState(false);
+  const gotPhoto = (file) => {
+    setScanning(false);
+    handOffPhoto(file);
+    navigate(`/quick?t=${Date.now()}`);
+  };
   const tabs = [
     { href: '#/', label: 'Today', icon: HOME, on: parts.length === 0 },
     { href: '#/contacts', label: 'Contacts', icon: PEOPLE, on: parts[0] === 'contacts' },
@@ -30,21 +39,16 @@ export default function TabBar({ parts }) {
             <span>{t.label}</span>
           </a>
         ) : (
-          <label key="scan" className="tab-scan">
-            <input
-              type="file" accept="image/*" capture="environment" className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files[0];
-                e.target.value = '';
-                if (!file) return;
-                handOffPhoto(file);
-                navigate(`/quick?t=${Date.now()}`);
-              }}
-            />
+          <button key="scan" type="button" className="tab-scan" onClick={() => setScanning(true)}>
             <span className="tab-scan-btn"><Icon d={CAMERA} /></span>
             <span>Scan</span>
-          </label>
+          </button>
         ),
+      )}
+      {scanning && (
+        <Suspense fallback={null}>
+          <LiveScanner onCapture={gotPhoto} onClose={() => setScanning(false)} />
+        </Suspense>
       )}
     </nav>
   );

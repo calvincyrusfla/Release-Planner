@@ -9,6 +9,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
+// High-contrast mode for dark rooms (set on the Team & backup page).
+if (localStorage.getItem('gb-contrast') === 'high') document.documentElement.dataset.contrast = 'high';
+
 const root = createRoot(document.getElementById('root'));
 
 initBackend()
