@@ -10,6 +10,9 @@ import TourDetail from './components/TourDetail.jsx';
 import DataPage from './components/DataPage.jsx';
 import ImportPage from './components/ImportPage.jsx';
 import { Toaster, DialogHost } from './ui/Feedback.jsx';
+import QuickCapture from './components/QuickCapture.jsx';
+import TabBar from './components/TabBar.jsx';
+import SyncStatus from './components/SyncStatus.jsx';
 
 const NAV = [
   { href: '#/', label: 'Dashboard', match: (p) => p.length === 0 },
@@ -21,6 +24,7 @@ const NAV = [
 function Page({ parts, query }) {
   const [a, b, c] = parts;
   if (!a) return <Dashboard />;
+  if (a === 'quick') return <QuickCapture key={query.get('t') || 'q'} />;
   if (a === 'contacts') {
     if (!b) return <ContactList />;
     if (b === 'import') return <ImportPage />;
@@ -69,6 +73,7 @@ export default function App() {
         </nav>
         {team && (
           <div className="whoami small">
+            <SyncStatus />
             <span className="muted" title="Signed in to the team database">{team.email}</span>
             <button type="button" className="link-btn" onClick={team.signOut}>Sign out</button>
           </div>
@@ -83,6 +88,7 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Page parts={parts} query={query} />
       </main>
+      <TabBar parts={parts} />
       <Toaster />
       <DialogHost />
     </>

@@ -24,8 +24,16 @@ export default function TeamGate({ backend, children }) {
       .maybeSingle()
       .then(({ data, error }) => {
         if (!alive) return;
-        if (error) setMember({ error: error.message });
-        else setMember(data || null);
+        const key = `ag-crm-member:${email}`;
+        if (error) {
+          // Offline: trust the last successful check on this device.
+          const cached = JSON.parse(localStorage.getItem(key) || 'null');
+          setMember(cached && /fetch|network|load failed/i.test(error.message) ? cached : { error: error.message });
+        } else {
+          if (data) localStorage.setItem(key, JSON.stringify(data));
+          else localStorage.removeItem(key);
+          setMember(data || null);
+        }
       });
     return () => {
       alive = false;

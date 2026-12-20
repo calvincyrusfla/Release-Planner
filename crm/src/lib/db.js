@@ -24,8 +24,11 @@ export function getLocalBackend() {
 export async function initBackend() {
   if (backend) return backend;
   if (teamConfig) {
-    const { createRemoteBackend } = await import('./store/remote.js');
-    backend = createRemoteBackend(teamConfig, notify);
+    const [{ createRemoteBackend }, { withOffline }] = await Promise.all([
+      import('./store/remote.js'),
+      import('./store/offline.js'),
+    ]);
+    backend = withOffline(createRemoteBackend(teamConfig, notify), notify);
   } else {
     backend = getLocalBackend();
   }

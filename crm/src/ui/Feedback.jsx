@@ -12,6 +12,9 @@ export function Toaster() {
           {t.undo && (
             <button type="button" className="toast-undo" onClick={() => undoToast(t.id)}>Undo</button>
           )}
+          {t.action && (
+            <button type="button" className="toast-undo" onClick={() => { closeToast(t.id); t.action.run(); }}>{t.action.label}</button>
+          )}
           <button type="button" className="toast-close" aria-label="Dismiss" onClick={() => closeToast(t.id)}>×</button>
         </div>
       ))}

@@ -15,9 +15,9 @@ let nextId = 1;
  * Show a short message. With `undo`, it offers an Undo button; `onExpire` runs
  * if the toast closes without Undo (used to finish deferred deletes).
  */
-export function toast(message, { undo, onExpire, duration = undo ? 7000 : 4000, tone = 'info' } = {}) {
+export function toast(message, { undo, action, onExpire, duration = undo || action ? 7000 : 4000, tone = 'info' } = {}) {
   const id = nextId++;
-  const t = { id, message, undo, onExpire, tone };
+  const t = { id, message, undo, action, onExpire, tone };
   toasts = [...toasts, t].slice(-4);
   emit();
   t.timer = setTimeout(() => closeToast(id, { expired: true }), duration);

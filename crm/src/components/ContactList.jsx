@@ -40,7 +40,7 @@ export default function ContactList() {
         <div className="row wrap">
           <a className="btn" href="#/contacts/import">Import spreadsheet</a>
           <a className="btn" href="#/contacts/new?scan=1">Scan a card</a>
-          <a className="btn btn-primary" href="#/contacts/new">Add contact</a>
+          <a className="btn btn-primary" href="#/quick">Add contact</a>
         </div>
       </div>
 
@@ -100,7 +100,7 @@ export default function ContactList() {
               <div className="row center wrap">
                 <a className="btn" href="#/contacts/import">Import spreadsheet</a>
                 <a className="btn" href="#/contacts/new?scan=1">Scan a card</a>
-                <a className="btn btn-primary" href="#/contacts/new">Add contact</a>
+                <a className="btn btn-primary" href="#/quick">Add contact</a>
               </div>
             </>
           ) : (

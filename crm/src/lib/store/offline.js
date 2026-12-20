@@ -1,0 +1,139 @@
+// Offline layer for team mode. Reads fall back to the last copy saved on this
+// device; writes made without a connection wait in an outbox and are replayed,
+// merged with teammates' changes, when the connection comes back.
+import { tx, wrap } from './local.js';
+import { merge3 } from '../merge3.js';
+
+const isNetworkError = (err) =>
+  (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+  /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(String(err?.message || err));
+
+const cacheGet = async (key) => (await tx('cache', 'readonly', (s) => wrap(s.get(key))))?.value;
+const cacheSet = (key, value) => tx('cache', 'readwrite', (s) => wrap(s.put({ id: key, value })));
+const outboxAll = async () => (await tx('outbox', 'readonly', (s) => wrap(s.getAll()))).sort((a, b) => a.seq - b.seq);
+const outboxAdd = (op) => tx('outbox', 'readwrite', (s) => wrap(s.put(op)));
+const outboxDel = (id) => tx('outbox', 'readwrite', (s) => wrap(s.delete(id)));
+
+let seq = Date.now();
+const listeners = new Set();
+let pendingCount = 0;
+export function onSyncState(fn) { listeners.add(fn); fn(pendingCount); return () => listeners.delete(fn); }
+const announce = async () => { pendingCount = (await outboxAll()).length; listeners.forEach((fn) => fn(pendingCount)); };
+
+export function withOffline(remote, notify) {
+  // Apply queued ops to a cached collection so the UI shows them while offline.
+  async function overlay(store, items) {
+    const ops = (await outboxAll()).filter((o) => o.store === store);
+    const map = new Map(items.map((x) => [x.id, x]));
+    for (const o of ops) {
+      if (o.op === 'remove') map.delete(o.key);
+      else if (o.value) map.set(o.key, o.value);
+    }
+    return [...map.values()];
+  }
+
+  async function queue(op) {
+    await outboxAdd({ id: `o${++seq}`, seq, ...op });
+    await announce();
+    notify(op.store);
+  }
+
+  const api = {
+    ...remote,
+    async getAll(store) {
+      try {
+        const items = await remote.getAll(store);
+        cacheSet(`all:${store}`, store === 'media' ? items : items).catch(() => {});
+        return overlay(store, items);
+      } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        return overlay(store, (await cacheGet(`all:${store}`)) || []);
+      }
+    },
+    async get(store, id) {
+      const queued = (await outboxAll()).filter((o) => o.store === store && o.key === id).pop();
+      if (queued) return queued.op === 'remove' ? null : queued.value;
+      try {
+        return await remote.get(store, id);
+      } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        const all = (await cacheGet(`all:${store}`)) || [];
+        return all.find((x) => x.id === id) || null;
+      }
+    },
+    async put(store, value) {
+      try { return await remote.put(store, value); } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        await queue({ op: 'put', store, key: value.id, value });
+        return value;
+      }
+    },
+    async putMany(store, values) {
+      try { return await remote.putMany(store, values); } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        for (const v of values) await queue({ op: 'put', store, key: v.id, value: v });
+      }
+    },
+    async remove(store, id) {
+      try { return await remote.remove(store, id); } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        await queue({ op: 'remove', store, key: id });
+      }
+    },
+    async update(store, id, patch) {
+      try { return await remote.update(store, id, patch); } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        const cur = await api.get(store, id);
+        if (!cur) return null;
+        const queuedBase = (await outboxAll()).find((o) => o.store === store && o.key === id && o.base)?.base;
+        const next = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch), updatedAt: new Date().toISOString() };
+        await queue({ op: 'update', store, key: id, base: queuedBase || cur, value: next });
+        return next;
+      }
+    },
+    async saveMediaBlob(meta, blob) {
+      try { return await remote.saveMediaBlob(meta, blob); } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        await queue({ op: 'media', store: 'media', key: meta.id, value: meta, blob });
+      }
+    },
+    async getMediaBlob(id) {
+      const q = (await outboxAll()).find((o) => o.op === 'media' && o.key === id);
+      return q ? q.blob : remote.getMediaBlob(id);
+    },
+    pendingChanges: async () => (await outboxAll()).length,
+    sync,
+  };
+
+  let syncing = null;
+  async function sync() {
+    if (syncing) return syncing;
+    syncing = (async () => {
+      for (const o of await outboxAll()) {
+        try {
+          if (o.op === 'put') await remote.put(o.store, o.value);
+          else if (o.op === 'remove') await remote.remove(o.store, o.key);
+          else if (o.op === 'media') await remote.saveMediaBlob(o.value, o.blob);
+          else if (o.op === 'update') {
+            const done = await remote.update(o.store, o.key, (theirs) => merge3(o.base, o.value, theirs));
+            if (!done) await remote.put(o.store, o.value); // deleted remotely while offline: keep my copy
+          }
+          await outboxDel(o.id);
+        } catch (err) {
+          if (isNetworkError(err)) break; // still offline; try later
+          console.error('Dropping a change that could not be synced', o, err);
+          await outboxDel(o.id);
+        }
+      }
+      await announce();
+      ['contacts', 'tours', 'media', 'lists'].forEach(notify);
+    })().finally(() => { syncing = null; });
+    return syncing;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', () => sync());
+    setTimeout(() => { announce(); if (navigator.onLine) sync(); }, 1500);
+  }
+  return api;
+}

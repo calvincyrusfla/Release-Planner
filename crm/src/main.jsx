@@ -5,6 +5,10 @@ import TeamGate from './components/TeamGate.jsx';
 import { initBackend } from './lib/db.js';
 import './styles/app.css';
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
 const root = createRoot(document.getElementById('root'));
 
 initBackend()
