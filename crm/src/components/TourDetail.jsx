@@ -1,14 +1,17 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useCollection, useGazetteer, useRecord, navigate } from '../lib/hooks.js';
 import { update, remove, put } from '../lib/db.js';
 import { toast } from '../ui/feedback.js';
 import { CONTACT_TYPES, displayName, uid } from '../lib/contacts.js';
 import { lookupPlace } from '../lib/geo.js';
-import { matchTour, sortStops } from '../lib/tour.js';
+import { matchTour, sortStops, offDays, routeSuggestions, OUTREACH, outreachOf, outreachCounts, isFullyBooked } from '../lib/tour.js';
+import { celebrate } from '../ui/celebrate.js';
 import { parseTourLines } from '../lib/tourParse.js';
 import { formatDate } from '../lib/dates.js';
 import { Avatar, Chip, Loading, TypeBadges } from './common.jsx';
 import PlaceInput from './PlaceInput.jsx';
+
+const TourMap = lazy(() => import('./TourMap.jsx'));
 
 const QUICK_TYPES = ['promoter', 'venue', 'homestay'];
 
@@ -43,8 +46,30 @@ export default function TourDetail({ id }) {
     await remove('tours', copy.id);
     toast(`Deleted tour “${copy.name}”`, { undo: () => put('tours', copy) });
   };
+  const setOutreach = (stopId, contactId, status) => {
+    save((cur) => ({
+      stops: cur.stops.map((s) => (s.id === stopId ? { ...s, outreach: { ...(s.outreach || {}), [contactId]: status } } : s)),
+    }));
+    if (status === 'confirmed') celebrate();
+  };
+  const copyEmails = async (stop, matches) => {
+    const emails = matches
+      .filter(({ contact }) => outreachOf(stop, contact.id) !== 'passed')
+      .map(({ contact }) => contact.emails?.[0]?.value)
+      .filter(Boolean);
+    if (!emails.length) return toast('None of these contacts has an email address');
+    try {
+      await navigator.clipboard.writeText(emails.join(', '));
+      toast(`Copied ${emails.length} email address${emails.length > 1 ? 'es' : ''}`);
+    } catch {
+      toast("Couldn't copy. Your browser blocked the clipboard.");
+    }
+  };
   const toggleType = (k) => setTypes((t) => (t.includes(k) ? t.filter((x) => x !== k) : [...t, k]));
   const radius = Number(tour.radius) || 80;
+  const gaps = offDays(tour.stops);
+  const along = gaps.flatMap((g) => routeSuggestions(g.after, g.before, contacts, { radiusMiles: radius, types }).map((x) => ({ ...x, gap: g })));
+  const booked = isFullyBooked(tour.stops);
 
   return (
     <div className="stack-lg">
@@ -68,6 +93,48 @@ export default function TourDetail({ id }) {
         <AddStop index={index} onAdd={(s) => addStops([s])} />
         <BulkAdd onAdd={addStops} />
       </section>
+
+      {tour.stops.some((s) => typeof s.lat === 'number') && (
+        <Suspense fallback={<div className="sk" style={{ aspectRatio: '800 / 460' }} />}>
+          <TourMap stops={sortStops(tour.stops)} matches={results} radius={radius} offRoute={along} />
+        </Suspense>
+      )}
+
+      {booked ? (
+        <p className="panel booked" role="status"><strong>Every night's booked.</strong> No free days between the first and last show.</p>
+      ) : gaps.length > 0 && (
+        <section className="panel" aria-labelledby="gaps-h">
+          <h2 id="gaps-h">Free days you could fill</h2>
+          <ul className="gap-list">
+            {gaps.map((g) => {
+              const near = along.filter((x) => x.gap === g);
+              const from = (g.after.placeLabel || g.after.city).split(',')[0];
+              const to = (g.before.placeLabel || g.before.city).split(',')[0];
+              return (
+                <li key={g.start}>
+                  <div>
+                    <strong>{g.days === 1 ? formatDate(g.start) : `${formatDate(g.start)} – ${formatDate(g.end)}`}</strong>
+                    <span className="muted"> · {g.days} free day{g.days > 1 ? 's' : ''} between {from} and {to}</span>
+                  </div>
+                  {near.length ? (
+                    <ul className="along">
+                      {near.map(({ contact, address }) => (
+                        <li key={contact.id}>
+                          <a href={`#/contacts/${contact.id}`}>{displayName(contact)}</a>
+                          <span className="small muted"> is in {address.placeLabel || address.city}, on the way. </span>
+                          <TypeBadges types={contact.types} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="small muted">No {types.length ? 'matching ' : ''}contacts on the drive. Contacts near {from} or {to} are listed below.</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="panel" aria-labelledby="match-h">
         <div className="row between wrap">
@@ -105,6 +172,7 @@ export default function TourDetail({ id }) {
                   </span>
                   <span className={`pill ${matches?.length ? '' : 'pill-muted'}`}>
                     {matches === null ? 'city not found' : `${matches.length} nearby`}
+                    {outreachCounts(stop).confirmed > 0 && ` · ${outreachCounts(stop).confirmed} confirmed`}
                   </span>
                 </button>
                 {isOpen && matches && (
@@ -113,6 +181,8 @@ export default function TourDetail({ id }) {
                       No {types.length ? 'matching ' : ''}contacts within {radius} miles. Try a larger radius or more types.
                     </p>
                   ) : (
+                    <>
+                    <div className="row end pad"><button type="button" className="btn btn-sm" onClick={() => copyEmails(stop, matches)}>Copy emails</button></div>
                     <ul className="match-list">
                       {matches.map(({ contact, miles, address }) => (
                         <li key={contact.id} className="match">
@@ -124,6 +194,15 @@ export default function TourDetail({ id }) {
                             <TypeBadges types={contact.types} />
                           </div>
                           <div className="match-actions">
+                            <label className="sr-only" htmlFor={`o-${stop.id}-${contact.id}`}>Outreach for {displayName(contact)}</label>
+                            <select
+                              id={`o-${stop.id}-${contact.id}`}
+                              className={`outreach outreach-${outreachOf(stop, contact.id)}`}
+                              value={outreachOf(stop, contact.id)}
+                              onChange={(e) => setOutreach(stop.id, contact.id, e.target.value)}
+                            >
+                              {OUTREACH.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+                            </select>
                             {contact.phones?.[0] && <a className="btn btn-sm" href={`tel:${contact.phones[0].value.replace(/[^\d+]/g, '')}`}>Call</a>}
                             {contact.emails?.[0] && (
                               <a className="btn btn-sm" href={`mailto:${contact.emails[0].value}?subject=${encodeURIComponent(`${tour.artist || tour.name} – ${stop.placeLabel || stop.city} ${stop.date || ''}`.trim())}`}>Email</a>
@@ -132,6 +211,7 @@ export default function TourDetail({ id }) {
                         </li>
                       ))}
                     </ul>
+                    </>
                   )
                 )}
               </li>

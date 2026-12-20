@@ -1,15 +1,17 @@
+// Each type has one muted colour, used for badges, avatars and map dots.
 export const CONTACT_TYPES = [
-  { key: 'artist', label: 'Artist' },
-  { key: 'promoter', label: 'Promoter' },
-  { key: 'venue', label: 'Venue' },
-  { key: 'homestay', label: 'Home stay' },
-  { key: 'agent', label: 'Booking agent' },
-  { key: 'press', label: 'Press / media' },
-  { key: 'curator', label: 'Curator / DJ' },
-  { key: 'photo', label: 'Photo / video' },
-  { key: 'vendor', label: 'Vendor / services' },
-  { key: 'other', label: 'Other' },
+  { key: 'artist', label: 'Artist', color: '#b9a7f5' },
+  { key: 'promoter', label: 'Promoter', color: '#8fd6a8' },
+  { key: 'venue', label: 'Venue', color: '#7cc4f0' },
+  { key: 'homestay', label: 'Home stay', color: '#f2b880' },
+  { key: 'agent', label: 'Booking agent', color: '#f0a3c8' },
+  { key: 'press', label: 'Press / media', color: '#e6d27a' },
+  { key: 'curator', label: 'Curator / DJ', color: '#9fb4ff' },
+  { key: 'photo', label: 'Photo / video', color: '#7fd9d0' },
+  { key: 'vendor', label: 'Vendor / services', color: '#c9b49a' },
+  { key: 'other', label: 'Other', color: '#a4a9b4' },
 ];
+export const TYPE_COLOR = Object.fromEntries(CONTACT_TYPES.map((t) => [t.key, t.color]));
 
 export const TYPE_LABEL = Object.fromEntries(CONTACT_TYPES.map((t) => [t.key, t.label]));
 

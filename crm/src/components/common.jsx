@@ -1,5 +1,5 @@
 import { useMediaUrl } from '../lib/hooks.js';
-import { TYPE_LABEL, displayName } from '../lib/contacts.js';
+import { TYPE_LABEL, TYPE_COLOR, displayName } from '../lib/contacts.js';
 
 export function Avatar({ contact, size = 48 }) {
   const url = useMediaUrl(contact.avatarId);
@@ -20,7 +20,7 @@ export function TypeBadges({ types = [] }) {
   return (
     <span className="badges">
       {types.map((t) => (
-        <span key={t} className={`badge badge-${t}`}>
+        <span key={t} className={`badge badge-${t}`} style={{ '--t': TYPE_COLOR[t] }}>
           {TYPE_LABEL[t] || t}
         </span>
       ))}

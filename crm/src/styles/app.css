@@ -158,13 +158,9 @@ legend { font-size: 0.85rem; font-weight: 600; color: var(--muted); padding: 0; 
 .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .badge {
   font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-  padding: 2px 7px; border-radius: 4px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  padding: 2px 7px; border-radius: 4px; background: var(--surface-2); color: var(--t, var(--muted)); border: 1px solid var(--border);
 }
-.badge-artist { color: #c4b5fd; }
-.badge-promoter { color: var(--accent); }
-.badge-venue { color: #7dd3fc; }
-.badge-homestay { color: #fdba74; }
-.badge-agent { color: #f9a8d4; }
+.badge::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; }
 .pill { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); white-space: nowrap; }
 .pill-muted { background: var(--surface-2); color: var(--muted); }
 
@@ -418,3 +414,45 @@ body.modal-open { overflow: hidden; }
 }
 .sync-pill { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 4px 10px; font: 600 0.8rem var(--font); cursor: pointer; }
 .sync-pill.is-offline { border-color: var(--warn); color: var(--warn); }
+
+/* tour map */
+.tour-map { margin: 0; }
+.tour-map svg { width: 100%; height: auto; display: block; border-radius: var(--radius); border: 1px solid var(--border); }
+.map-sea { fill: #0a0b0d; }
+.map-grid { fill: none; stroke: #16181c; stroke-width: 0.5; }
+.map-land { fill: #1a1d22; }
+.map-border { fill: none; stroke: #3a3f48; stroke-width: 0.8; }
+.map-state { fill: none; stroke: #2a2e35; stroke-width: 0.6; }
+.map-radius { fill: rgba(198, 244, 50, 0.06); stroke: rgba(198, 244, 50, 0.35); stroke-width: 1; stroke-dasharray: 4 3; }
+.map-route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0.9; }
+.map-stop circle { fill: var(--accent); stroke: #0c0d0f; stroke-width: 2; }
+.map-stop text { font: 800 12px var(--font); fill: #0c0d0f; }
+.map-stop .map-stop-label { fill: var(--text); font-weight: 700; paint-order: stroke; stroke: #0c0d0f; stroke-width: 3px; }
+.map-dot:focus-visible circle { stroke: var(--accent-2); stroke-width: 3; }
+.tour-map figcaption { margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-stop { animation: pin-drop 0.35s ease-out both; }
+}
+@keyframes pin-drop { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
+.confetti { position: fixed; left: 50%; top: 45%; z-index: 50; pointer-events: none; }
+.confetti i { position: absolute; width: 8px; height: 12px; border-radius: 2px; animation: confetti 1.1s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes confetti { to { transform: translate(var(--x), calc(var(--y) + 160px)) rotate(var(--r)); opacity: 0; } }
+.booked { border-color: var(--accent); }
+.gap-list { list-style: none; padding: 0; margin: 0; }
+.gap-list > li + li { border-top: 1px solid var(--border); }
+.gap-list > li { padding: 12px 0; }
+.along { list-style: none; padding: 0; margin: 8px 0 0; }
+.along li { padding: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.along .badges { margin: 0; }
+select.outreach { min-height: 36px; padding: 4px 8px; font-size: 0.85rem; }
+.outreach-contacted { border-color: var(--warn); }
+.outreach-confirmed { border-color: var(--ok); color: var(--ok); }
+.outreach-passed { color: var(--muted); }
+@media (max-width: 720px) {
+  table.stops thead { display: none; }
+  table.stops, table.stops tbody, table.stops tr, table.stops td { display: block; width: 100%; }
+  table.stops tr { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  table.stops td { padding: 0; border: 0; }
+  table.stops td:nth-child(3) { order: -1; grid-column: 1 / -1; }
+  table.stops td:nth-child(4) { order: 1; grid-column: 1 / -1; }
+}
